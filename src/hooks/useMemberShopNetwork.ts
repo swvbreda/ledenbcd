@@ -1,3 +1,6 @@
+import { useServerFn } from "@tanstack/react-start";
+import { getMemberOwnershipLinks } from "@/lib/memberOwnership.functions";
+import type { OwnershipResult } from "@/lib/memberOwnership.server";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { callerSupabase, boundedSignal } from "@/lib/callerClient";
@@ -20,7 +23,14 @@ export type MemberNetworkShop = {
 };
 export type MemberShopNetwork = {
   eigen: MemberNetworkShop[];
-  gelieerd: Array<MemberNetworkShop & { via_kvk: string }>;
+  gelieerd: Array<
+    MemberNetworkShop & {
+      via_kvk: string;
+      onderbouwing?: string;
+      extern_url?: string | null;
+    }
+  >;
+  eigendom_status?: "ok" | "fout";
 };
 const columns =
   "id,bron_id,naam,straat,huisnummer,huisnummer_toevoeging,postcode,plaats,gemeente,kvk_nummer,telt_mee,vervallen,status";
@@ -91,8 +101,38 @@ export function projectMemberShopNetwork(
     });
   return { eigen, gelieerd };
 }
+export function combineMemberShopNetwork(
+  local: MemberShopNetwork,
+  ownership: OwnershipResult,
+): MemberShopNetwork {
+  if (ownership.status !== "ok") return { ...local, eigendom_status: "fout" };
+  const perId = new Map(local.gelieerd.map((s) => [s.bron_id, s]));
+  const eigenIds = new Set(local.eigen.map((s) => s.bron_id));
+  for (const s of ownership.shops) {
+    if (eigenIds.has(s.bron_id)) continue;
+    const old = perId.get(s.bron_id);
+    perId.set(s.bron_id, {
+      ...(old ?? {
+        straat: null,
+        huisnummer: null,
+        huisnummer_toevoeging: null,
+        postcode: null,
+        plaats: null,
+        kvk_nummer: null,
+        telt_mee: true,
+        vervallen: false,
+        status: "",
+        via_kvk: "",
+      }),
+      ...s,
+      onderbouwing: s.onderbouwing,
+    });
+  }
+  return { ...local, eigendom_status: "ok", gelieerd: [...perId.values()] };
+}
 export function useMemberShopNetwork(memberId: number) {
   const { user, isAdmin, isBoard } = useAuth();
+  const eigendomOphalen = useServerFn(getMemberOwnershipLinks);
   return useQuery({
     queryKey: ["member-shop-network", user?.id, memberId],
     enabled:
@@ -100,8 +140,16 @@ export function useMemberShopNetwork(memberId: number) {
       (isAdmin || isBoard) &&
       Number.isSafeInteger(memberId) &&
       memberId > 0,
-    queryFn: async ({ signal }) =>
-      readMemberShopNetwork(await callerSupabase(), memberId, signal),
+    queryFn: async ({ signal }) => {
+      const db = await callerSupabase();
+      const [local, ownership] = await Promise.all([
+        readMemberShopNetwork(db, memberId, signal),
+        eigendomOphalen({ data: { member_id: memberId } }).catch(
+          () => ({ status: "fout" }) as const,
+        ),
+      ]);
+      return combineMemberShopNetwork(local, ownership);
+    },
     staleTime: 60000,
   });
 }

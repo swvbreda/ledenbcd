@@ -64,7 +64,9 @@ function MemberShopsContent({ member }: { member: Member }) {
         </div>
       )}
       <div className="border-t pt-3 space-y-2">
-        <h4 className="text-sm font-semibold">Gelieerde shops via KvK</h4>
+        <h4 className="text-sm font-semibold">
+          Gelieerde shops via KvK, UBO of holding
+        </h4>
         {q.isPending ? (
           <p className="text-sm text-muted-foreground">Verbanden ophalen…</p>
         ) : q.isError ? (
@@ -84,33 +86,60 @@ function MemberShopsContent({ member }: { member: Member }) {
         ) : q.data?.gelieerd.length ? (
           <>
             <p className="text-xs text-muted-foreground">
-              Deze shops delen een KvK-inschrijving met een bevestigde
-              shopkoppeling van dit lid. Dat maakt ze niet automatisch onderdeel
-              van dit lidmaatschap.
+              Deze shops hebben een onderbouwd zakelijk verband met een
+              bevestigde shopkoppeling van dit lid. Dat maakt ze niet
+              automatisch onderdeel van dit lidmaatschap.
             </p>
             <ul className="space-y-2">
               {q.data.gelieerd.map((s) => (
                 <li key={s.id} className="text-sm">
                   <a
-                    href={`/coffeeshopregister?shop=${encodeURIComponent(s.id)}`}
+                    href={
+                      s.extern_url ||
+                      `/coffeeshopregister?shop=${encodeURIComponent(s.id)}`
+                    }
                     className="font-medium text-primary hover:underline"
                   >
                     {s.naam}
                   </a>
                   <span className="text-muted-foreground">
                     {" "}
-                    · {s.gemeente || s.plaats} · KvK {s.via_kvk}
+                    · {s.gemeente || s.plaats}
+                    {s.via_kvk ? ` · KvK ${s.via_kvk}` : ""}
                   </span>
+                  {s.onderbouwing && (
+                    <p className="text-xs text-muted-foreground">
+                      {s.onderbouwing}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {q.data?.eigen.length
-              ? "Geen aanvullende shops met dezelfde vastgelegde KvK-inschrijving gevonden."
-              : "Nog geen bevestigde shopkoppeling beschikbaar voor deze vergelijking."}
+            {q.data?.eigendom_status === "fout"
+              ? "De KvK-lezing is afgerond; UBO- en holdingverbanden konden niet worden gecontroleerd."
+              : q.data?.eigen.length
+                ? "Geen aanvullende bronbevestigde zakelijke verbanden gevonden."
+                : "Nog geen bevestigde shopkoppeling beschikbaar voor deze vergelijking."}
           </p>
+        )}
+        {!q.isPending && !q.isError && q.data?.eigendom_status === "fout" && (
+          <div role="alert" className="space-y-2">
+            <p className="text-sm">
+              UBO- en holdingverbanden konden niet worden geladen. De
+              bovenstaande KvK-verbanden blijven zichtbaar.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={q.isFetching}
+              onClick={() => void q.refetch()}
+            >
+              Opnieuw proberen
+            </Button>
+          </div>
         )}
       </div>
     </section>

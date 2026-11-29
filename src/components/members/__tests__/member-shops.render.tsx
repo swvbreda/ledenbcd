@@ -103,4 +103,42 @@ describe("shops in het ledenprofiel", () => {
     expect(e.querySelector("[role=alert]")).not.toBeNull();
     expect(e.textContent).not.toContain("Geen aanvullende shops");
   });
+  it("toont holdingbewijs en de directe bronlink wanneer de registersync het dossier nog mist", async () => {
+    h.query.data = {
+      eigen: [],
+      gelieerd: [
+        {
+          id: "peer",
+          naam: "Holding shop",
+          gemeente: "Amsterdam",
+          via_kvk: "",
+          extern_url: "https://coffeeshopbeleid.com/vergunningen/source-id",
+          onderbouwing: "Holding BV · KvK 90000001 · bron: uittreksel",
+        },
+      ] as any,
+    };
+    const e = await render();
+    expect(
+      e.querySelector(
+        'a[href="https://coffeeshopbeleid.com/vergunningen/source-id"]',
+      ),
+    ).not.toBeNull();
+    expect(e.textContent).toContain("bron: uittreksel");
+    expect(e.textContent).toContain("UBO of holding");
+  });
+  it("houdt KvK-resultaten zichtbaar en meldt een afzonderlijke onvolledige eigendomslezing", async () => {
+    (h.query.data as any).eigendom_status = "fout";
+    h.query.data.gelieerd = [
+      {
+        id: "peer",
+        naam: "KvK shop",
+        gemeente: "Amsterdam",
+        via_kvk: "00123456",
+      },
+    ] as any;
+    const e = await render();
+    expect(e.textContent).toContain("KvK shop");
+    expect(e.querySelector("[role=alert]")).not.toBeNull();
+    expect(e.textContent).not.toContain("Geen aanvullende bronbevestigde");
+  });
 });
