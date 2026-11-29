@@ -31,6 +31,7 @@ export type MemberShopNetwork = {
     }
   >;
   eigendom_status?: "ok" | "fout";
+  eigendom_reden?: string;
 };
 const columns =
   "id,bron_id,naam,straat,huisnummer,huisnummer_toevoeging,postcode,plaats,gemeente,kvk_nummer,telt_mee,vervallen,status";
@@ -105,7 +106,12 @@ export function combineMemberShopNetwork(
   local: MemberShopNetwork,
   ownership: OwnershipResult,
 ): MemberShopNetwork {
-  if (ownership.status !== "ok") return { ...local, eigendom_status: "fout" };
+  if (ownership.status !== "ok")
+    return {
+      ...local,
+      eigendom_status: "fout",
+      eigendom_reden: ownership.reden,
+    };
   const perId = new Map(local.gelieerd.map((s) => [s.bron_id, s]));
   const eigenIds = new Set(local.eigen.map((s) => s.bron_id));
   for (const s of ownership.shops) {

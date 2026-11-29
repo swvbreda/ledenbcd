@@ -5,6 +5,18 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Store } from "lucide-react";
 
+const eigendomFoutTekst: Record<string, string> = {
+  niet_geconfigureerd:
+    "De bestaande Beleidsmonitor-verbinding is niet beschikbaar in de website.",
+  geen_toegang: "De huidige toegang kon niet worden bevestigd.",
+  limiet: "De bronlimiet is bereikt. Probeer het later opnieuw.",
+  lokale_lezing:
+    "De eigen shopkoppelingen konden niet volledig worden gecontroleerd.",
+  bron_toegang: "De bron accepteert de bestaande verbinding niet.",
+  bron_formaat: "De bron geeft nog geen volledig bruikbaar antwoord.",
+  bron_timeout: "De bron antwoordt te langzaam.",
+  bron_onbereikbaar: "De bron is momenteel niet bereikbaar.",
+};
 export function MemberShops({ member }: { member: Member }) {
   const { isAdmin, isBoard } = useAuth();
   if (!isAdmin && !isBoard) return null;
@@ -129,7 +141,8 @@ function MemberShopsContent({ member }: { member: Member }) {
           <div role="alert" className="space-y-2">
             <p className="text-sm">
               UBO- en holdingverbanden konden niet worden geladen. De
-              bovenstaande KvK-verbanden blijven zichtbaar.
+              bovenstaande KvK-verbanden blijven zichtbaar.{" "}
+              {eigendomFoutTekst[q.data.eigendom_reden ?? ""] ?? ""}
             </p>
             <Button
               variant="outline"
