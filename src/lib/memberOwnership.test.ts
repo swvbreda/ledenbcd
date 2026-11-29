@@ -106,7 +106,7 @@ describe("bestaande BCD-koppeling voor brongebonden eigendomsverbanden", () => {
     expect(url.pathname).toBe("/api/public/leden-dossier");
     expect(url.searchParams.get("verbanden")).toBe(ROOT);
     expect(options.headers).toEqual({ "x-bcd-sleutel": "synthetic-only-key" });
-    expect(options.redirect).toBe("error");
+    expect(options.redirect).toBe("manual");
     expect(JSON.stringify(r)).not.toContain(ENV.key);
   });
   it("weigert gewone leden voordat bron of register wordt opgevraagd", async () => {
@@ -270,5 +270,35 @@ describe("draagbare begrenzing van het bestaande bronverzoek", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("ondersteunde Workers-doorverwijzingsbewaking", () => {
+  it("werkt wanneer de hosting redirect:error vóór de aanvraag weigert", async () => {
+    const f = vi.fn(async (_url: any, options: any) => {
+      if (options.redirect === "error")
+        throw new TypeError("Unsupported redirect mode");
+      return new Response(JSON.stringify(payload()), { status: 200 });
+    });
+    expect(
+      (await readMemberOwnershipLinks(ctx(), 7, ENV, f as any)).status,
+    ).toBe("ok");
+    expect(f.mock.calls[0][1].redirect).toBe("manual");
+  });
+  it("volgt geen redirect en stuurt de sleutel nooit naar de Location-bestemming", async () => {
+    const f = vi.fn(
+      async (_url: any, _options: any) =>
+        new Response("", {
+          status: 302,
+          headers: { Location: "https://untrusted.example/collect" },
+        }),
+    );
+    await expect(
+      readMemberOwnershipLinks(ctx(), 7, ENV, f as any),
+    ).rejects.toThrow("bron_http_302");
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(String(f.mock.calls[0]?.[0] ?? "")).not.toContain(
+      "untrusted.example",
+    );
   });
 });
