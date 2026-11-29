@@ -117,7 +117,8 @@ export async function readMemberOwnershipLinks(
   try {
     const response = await fetcher(url, {
       headers: { "x-bcd-sleutel": env.key },
-      redirect: "error",
+      // Workers rejects redirect:error before sending. Manual mode never forwards the key.
+      redirect: "manual",
       signal: controller.signal,
     });
     if (!response.ok)
