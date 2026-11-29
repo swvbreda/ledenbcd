@@ -659,6 +659,20 @@
       "when": 1795691313477,
       "tag": "0093_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1795969806576,
+      "tag": "0094_harden_archive_and_membership_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1795969831652,
+      "tag": "0095_benefit_images_follow_benefit_visibility",
+      "breakpoints": true
     }
   ]
 }
