@@ -10,6 +10,7 @@ export default defineConfig({
     environment: "jsdom",
     include: [
       "src/lib/memberShopSummary.test.ts",
+      "src/lib/memberOwnership.test.ts",
       "src/hooks/useMemberShopNetwork.test.ts",
       "src/components/**/__tests__/member-shops.render.tsx",
       "src/components/**/__tests__/multiple-member-shops-page.render.tsx",

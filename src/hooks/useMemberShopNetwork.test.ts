@@ -6,10 +6,14 @@ vi.mock("@/lib/callerClient", () => ({
 }));
 import {
   readMemberShopNetwork,
+  combineMemberShopNetwork,
   readMemberShopCounts,
   projectMemberShopNetwork,
   type MemberNetworkShop,
 } from "./useMemberShopNetwork";
+vi.mock("@/lib/memberOwnership.functions", () => ({
+  getMemberOwnershipLinks: vi.fn(),
+}));
 const s = (id: string, kvk = "00123456", o: any = {}): MemberNetworkShop => ({
   id,
   bron_id: id,
@@ -176,5 +180,42 @@ describe("aantoonbare zakelijke verbanden", () => {
         )
       )[1],
     ).toBe(1);
+  });
+});
+
+describe("combinatie met actuele bronketens", () => {
+  it("voegt bewijs bij een bestaande KvK-treffer en telt die shop niet dubbel", () => {
+    const local = projectMemberShopNetwork(
+      [s("own"), s("peer")],
+      new Set(["own"]),
+    );
+    const result = combineMemberShopNetwork(local, {
+      status: "ok",
+      shops: [
+        {
+          id: "peer",
+          bron_id: "peer",
+          naam: "peer",
+          gemeente: "Amsterdam",
+          extern_url: null,
+          soorten: ["holding"],
+          onderbouwing: "bronbewijs",
+        },
+      ],
+    });
+    expect(result.gelieerd).toHaveLength(1);
+    expect(result.gelieerd[0].via_kvk).toBe("00123456");
+    expect(result.gelieerd[0].onderbouwing).toBe("bronbewijs");
+    expect(result.eigen).toEqual(local.eigen);
+  });
+  it("markeert een mislukte bronlezing expliciet zonder de bestaande KvK-treffers te verliezen", () => {
+    const local = projectMemberShopNetwork(
+      [s("own"), s("peer")],
+      new Set(["own"]),
+    );
+    expect(combineMemberShopNetwork(local, { status: "fout" })).toMatchObject({
+      eigendom_status: "fout",
+      gelieerd: local.gelieerd,
+    });
   });
 });
