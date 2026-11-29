@@ -40,6 +40,8 @@ export function ownershipFailureReason(e: unknown): string {
     return "bron_formaat";
   if ((e as any)?.name === "TimeoutError" || (e as any)?.name === "AbortError")
     return "bron_timeout";
+  if (/^bron_http_\d{3}$/.test(m)) return m;
+  if (e instanceof TypeError) return "bron_runtime";
   return "bron_onbereikbaar";
 }
 const uuid = (v: unknown): v is string =>
@@ -107,18 +109,27 @@ export async function readMemberOwnershipLinks(
     throw new Error("Probeer het ophalen van verbanden later opnieuw.");
   const url = new URL("/api/public/leden-dossier", origin);
   url.searchParams.set("verbanden", roots.join(","));
-  const response = await fetcher(url, {
-    headers: { "x-bcd-sleutel": env.key },
-    redirect: "error",
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok)
-    throw new Error(
-      response.status === 401 || response.status === 403
-        ? "bron_toegang"
-        : "De bron kon niet worden gelezen.",
-    );
-  const body = await response.text();
+  // A plain AbortController also works in runtimes without AbortSignal.timeout.
+  // The same bound covers the response body, not just receipt of headers.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  let body: string;
+  try {
+    const response = await fetcher(url, {
+      headers: { "x-bcd-sleutel": env.key },
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!response.ok)
+      throw new Error(
+        response.status === 401 || response.status === 403
+          ? "bron_toegang"
+          : `bron_http_${response.status}`,
+      );
+    body = await response.text();
+  } finally {
+    clearTimeout(timer);
+  }
   if (body.length > 2 * 1024 * 1024) throw new Error("Bronantwoord te groot.");
   const payload = JSON.parse(body);
   if (

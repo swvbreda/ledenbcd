@@ -229,3 +229,46 @@ describe("veilige diagnose van de bestaande koppeling", () => {
     );
   });
 });
+
+describe("draagbare begrenzing van het bestaande bronverzoek", () => {
+  it("behoudt een veilige HTTP-status zonder bronfouttekst door te geven", async () => {
+    try {
+      await readMemberOwnershipLinks(
+        ctx(),
+        7,
+        ENV,
+        (async () =>
+          new Response("private source detail", { status: 500 })) as any,
+      );
+      throw new Error("expected refusal");
+    } catch (e) {
+      expect(ownershipFailureReason(e)).toBe("bron_http_500");
+      expect(ownershipFailureReason(e)).not.toContain("private");
+    }
+  });
+  it("breekt ook een vastgelopen antwoordbody af en heeft geen AbortSignal.timeout nodig", async () => {
+    vi.useFakeTimers();
+    try {
+      const f = vi.fn(async (_url: any, options: any) => ({
+        ok: true,
+        text: () =>
+          new Promise((_yes, no) =>
+            options.signal.addEventListener(
+              "abort",
+              () =>
+                no(Object.assign(new Error("aborted"), { name: "AbortError" })),
+              { once: true },
+            ),
+          ),
+      }));
+      const done = readMemberOwnershipLinks(ctx(), 7, ENV, f as any).catch(
+        (e) => ownershipFailureReason(e),
+      );
+      await vi.advanceTimersByTimeAsync(12001);
+      expect(await done).toBe("bron_timeout");
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
