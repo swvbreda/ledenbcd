@@ -1,3 +1,5 @@
+import { useMemberShopCounts } from "@/hooks/useMemberShopNetwork";
+import { memberShopSummary } from "@/lib/memberShopSummary";
 import BcdHeroBanner from "@/components/BcdHeroBanner";
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "@/lib/router-compat";
@@ -18,17 +20,19 @@ import { useAuth } from "@/hooks/useAuth";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
 
-type ViewTab = "leden" | "leads" | "coffeeshops";
+type ViewTab = "leden" | "leads" | "coffeeshops" | "meerdere";
 
 const LedenPage = () => {
-  const { isAdmin, isInhuur } = useAuth();
+  const { isAdmin, isInhuur, isBoard } = useAuth();
+  const canSeeMultiple = isAdmin || isBoard;
+  const shopCounts = useMemberShopCounts();
   const canSeeLeads = isAdmin || isInhuur;
   const { isLoading: dataLoading, isError: dataError, refetch } = useMembersData();
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
   const [showArchived, setShowArchived] = useState(false);
   const [activeTab, setActiveTab] = useState<ViewTab>(
-    tabParam === "coffeeshops"
+    tabParam === "meerdere" && canSeeMultiple ? "meerdere" : tabParam === "coffeeshops"
       ? "coffeeshops"
       : tabParam === "leads" && canSeeLeads
       ? "leads"
@@ -36,11 +40,12 @@ const LedenPage = () => {
   );
 
   useEffect(() => {
-    if (tabParam === "coffeeshops") setActiveTab("coffeeshops");
+    if (tabParam === "meerdere") setActiveTab(canSeeMultiple ? "meerdere" : "leden");
+    else if (tabParam === "coffeeshops") setActiveTab("coffeeshops");
     else if (tabParam === "leads") setActiveTab(canSeeLeads ? "leads" : "leden");
     else if (tabParam === "leden") setActiveTab("leden");
-  }, [tabParam, canSeeLeads]);
-  const visibleTab = activeTab === "leads" && !canSeeLeads ? "leden" : activeTab;
+  }, [tabParam, canSeeLeads, canSeeMultiple]);
+  const visibleTab = activeTab === "meerdere" && !canSeeMultiple ? "leden" : activeTab === "leads" && !canSeeLeads ? "leden" : activeTab;
   const {
     searchQuery, setSearchQuery,
     filterCity, setFilterCity,
@@ -71,6 +76,7 @@ const LedenPage = () => {
     () => mergedSearched.filter((m) => !leadIdSet.has(m.id)),
     [mergedSearched, leadIdSet]
   );
+  const meerdereShops = useMemo(() => ledenOnly.filter(m => memberShopSummary(m).meerdere || (shopCounts.data?.[m.id] ?? 0) > 1), [ledenOnly, shopCounts.data]);
   const leadsOnly = useMemo(
     () => mergedSearched.filter((m) => leadIdSet.has(m.id)),
     [mergedSearched, leadIdSet]
@@ -78,7 +84,7 @@ const LedenPage = () => {
 
   const subtitle = showArchived
     ? `${archivedMembers.length} oud-leden`
-    : visibleTab === "coffeeshops"
+    : visibleTab === "meerdere" ? (shopCounts.isPending ? "Shopkoppelingen laden…" : shopCounts.isError ? "Overzicht niet volledig geladen" : `${meerdereShops.length} leden met meerdere shops`) : visibleTab === "coffeeshops"
     ? `${totalLocations} coffeeshops`
     : visibleTab === "leads"
     ? `${leadsOnly.length} leads`
@@ -156,6 +162,7 @@ const LedenPage = () => {
                   Leads ({leadsOnly.length})
                 </TabsTrigger>
               )}
+              {canSeeMultiple && <TabsTrigger value="meerdere" className="gap-1.5"><Store size={14} /> Meerdere shops{shopCounts.isSuccess ? ` (${meerdereShops.length})` : ""}</TabsTrigger>}
               <TabsTrigger value="coffeeshops" className="gap-1.5">
                 <Store size={14} />
                 Coffeeshops ({totalLocations})
@@ -197,6 +204,8 @@ const LedenPage = () => {
         )
       ) : visibleTab === "leden" ? (
         <MemberTable members={ledenOnly} />
+      ) : visibleTab === "meerdere" ? (
+        <div className="space-y-3"><p className="text-sm text-muted-foreground">Leden met meerdere vastgelegde of opgegeven vestigingen, of meerdere bevestigde shopkoppelingen. Open een lid om de shops en zakelijke verbanden te bekijken.</p>{shopCounts.isPending ? <LoadingSpinner message="Shopkoppelingen laden…" /> : shopCounts.isError ? <div role="alert"><p>Het overzicht met meerdere shops kon niet volledig worden geladen.</p><Button variant="outline" onClick={()=>void shopCounts.refetch()}>Opnieuw proberen</Button></div> : <MemberTable members={meerdereShops} shopCounts={shopCounts.data} />}</div>
       ) : visibleTab === "leads" ? (
         <MemberTable members={leadsOnly} />
       ) : (

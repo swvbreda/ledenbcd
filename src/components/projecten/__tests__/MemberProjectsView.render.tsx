@@ -15,7 +15,7 @@ vi.mock("@/lib/router-compat", () => ({
   Navigate: ({ to }: { to: string }) => <div data-testid="navigate">{to}</div>,
 }));
 // Beheeronderdelen mogen nooit nodig zijn voor de ledenweergave.
-vi.mock("@tanstack/react-start", () => ({ useServerFn: () => vi.fn(() => Promise.resolve()) }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: () => vi.fn(() => Promise.resolve()), createMiddleware: () => ({ client(){return this;}, server(){return this;} }), createServerFn: () => ({ middleware(){return this;}, inputValidator(){return this;}, handler(){return vi.fn(() => { throw new Error("Onverwachte serveraanroep in ledentest"); });} }) }));
 vi.mock("@/lib/taskNotifications.functions", () => ({ dispatchTaskPushes: {} }));
 vi.mock("@/components/projecten/PlannerPanel", () => ({ default: () => null }));
 vi.mock("@/components/projecten/TopicalPanel", () => ({ default: () => null }));

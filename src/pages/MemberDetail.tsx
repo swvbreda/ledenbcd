@@ -1,3 +1,4 @@
+import { MemberShops } from "@/components/members/MemberShops";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, Link } from "@/lib/router-compat";
 import { ArrowLeft, MapPin, Mail, Phone, FileText, Users, Calendar, Hash, Globe, Instagram, ExternalLink, Shield, Lock, UserCheck, Archive, ArchiveRestore, Link2, Pencil, MessageSquare, Send, Trash2, Store, Clock, CheckCircle2, AlertCircle, Euro } from "lucide-react";
@@ -85,8 +86,8 @@ const MemberDetail = () => {
   const { photos: contactPhotos, uploadPhoto, removePhoto } = useContactPhotos(canSeeContacts ? memberId : undefined);
 
 
-  // Registergegevens (koppelingen, statussen en eigendomsketen) horen
-  // uitsluitend op de registerpagina, niet in ledenprofielen.
+  // Vergunningstatussen en volledige eigendomsketens blijven op de registerpagina.
+  // Beheer en bestuur zien de eenvoudige shopverbanden via MemberShops.
 
 
 
@@ -477,6 +478,8 @@ const MemberDetail = () => {
               </>
             )}
           </div>
+
+          <MemberShops member={member} />
 
           {gelieerdeLeden.length > 0 && (
             <div className="bg-card rounded-lg border border-border p-5">
@@ -886,7 +889,7 @@ const MemberDetail = () => {
 
 
           {/* Locaties */}
-          <div className="bg-card rounded-lg border border-border p-5">
+          <div id="vestigingen" className="bg-card rounded-lg border border-border p-5">
             <h3 className="text-sm font-semibold font-display flex items-center gap-2 mb-4">
               <MapPin size={16} className="text-brand-red" /> Locaties ({member.aantalLocaties})
             </h3>
