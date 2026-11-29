@@ -198,24 +198,23 @@ export function useSaveMemberEdit() {
         .maybeSingle();
       const baseMember = (memberRow?.data as Partial<Member> | null) ?? {};
 
-      // Merge with existing edits to prevent data loss
-      if (!skipMerge) {
-        const { data: existing } = await supabase
-          .from("member_edits")
-          .select("data")
-          .eq("member_id", member_id)
-          .maybeSingle();
-
-        if (existing?.data) {
-          existingData = existing.data as MemberEditData;
-          finalData = {
-            ...existingData,
-            ...data,
-            // Arrays from the new data take precedence when provided
-            locaties: data.locaties || existingData.locaties,
-            contacten: data.contacten || existingData.contacten,
-          };
-        }
+      // Read even for skipMerge: existing rows must use UPDATE. UPSERT runs
+      // the INSERT guard first, which compares against the original contacts
+      // instead of the current approved edits and can reject harmless saves.
+      const { data: existing, error: existingError } = await supabase
+        .from("member_edits")
+        .select("data")
+        .eq("member_id", member_id)
+        .maybeSingle();
+      if (existingError) throw existingError;
+      existingData = (existing?.data as MemberEditData | null) ?? {};
+      if (!skipMerge && existing) {
+        finalData = {
+          ...existingData,
+          ...data,
+          locaties: data.locaties || existingData.locaties,
+          contacten: data.contacten || existingData.contacten,
+        };
       }
 
       if (data.locaties) {
@@ -245,17 +244,18 @@ export function useSaveMemberEdit() {
         return;
       }
 
-      const { error } = await supabase
-        .from("member_edits")
-        .upsert(
-          {
-            member_id,
-            data: finalData as any,
-            updated_by: userId,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "member_id" }
-        );
+      const values = {
+        member_id,
+        data: finalData as any,
+        updated_by: userId,
+        updated_at: new Date().toISOString(),
+      };
+      // Keep the database contact-removal guard on both paths. Do not fall
+      // back to INSERT if an existing row disappears during this save.
+      const query = existing
+        ? supabase.from("member_edits").update(values).eq("member_id", member_id)
+        : supabase.from("member_edits").insert(values);
+      const { error } = await query.select("member_id").single();
       if (error) throw error;
 
       await inviteNewContacts(member_id, { ...baseMember, ...existingData }, finalData);
