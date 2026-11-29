@@ -9,14 +9,14 @@ export const getMemberOwnershipLinks = createServerFn({ method: "POST" })
     return { member_id: d.member_id };
   })
   .handler(async ({ data, context }): Promise<OwnershipResult> => {
+    const { readMemberOwnershipLinks, ownershipFailureReason } =
+      await import("./memberOwnership.server");
     try {
-      const { readMemberOwnershipLinks } =
-        await import("./memberOwnership.server");
       return await readMemberOwnershipLinks(context as any, data.member_id, {
         origin: process.env["BELEIDSMONITOR_BASE_URL"],
         key: process.env["BCD_KOPPEL_SLEUTEL"],
       });
-    } catch {
-      return { status: "fout" };
+    } catch (e) {
+      return { status: "fout", reden: ownershipFailureReason(e) };
     }
   });

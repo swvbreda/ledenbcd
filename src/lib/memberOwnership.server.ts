@@ -10,7 +10,38 @@ export type OwnershipPeer = {
   onderbouwing: string;
 };
 export type OwnershipResult =
-  { status: "ok"; shops: OwnershipPeer[] } | { status: "fout" };
+  { status: "ok"; shops: OwnershipPeer[] } | { status: "fout"; reden?: string };
+
+/** Safe stage code only; never return exception text, URLs or credentials. */
+export function ownershipFailureReason(e: unknown): string {
+  const m = e instanceof Error ? e.message : "";
+  if (m === "geen_toegang" || m.startsWith("Geen toegang"))
+    return "geen_toegang";
+  if (
+    m === "niet_geconfigureerd" ||
+    m.includes("koppeling is niet beschikbaar")
+  )
+    return "niet_geconfigureerd";
+  if (m.includes("later opnieuw")) return "limiet";
+  if (
+    m.includes("niet volledig") ||
+    m.includes("bronidentiteit") ||
+    m.includes("Dubbele bronbinding")
+  )
+    return "lokale_lezing";
+  if (m === "bron_toegang") return "bron_toegang";
+  if (
+    m.includes("nog niet") ||
+    m.includes("bronselectie") ||
+    m.includes("bronverband") ||
+    m.includes("te groot") ||
+    e instanceof SyntaxError
+  )
+    return "bron_formaat";
+  if ((e as any)?.name === "TimeoutError" || (e as any)?.name === "AbortError")
+    return "bron_timeout";
+  return "bron_onbereikbaar";
+}
 const uuid = (v: unknown): v is string =>
   typeof v === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -81,7 +112,12 @@ export async function readMemberOwnershipLinks(
     redirect: "error",
     signal: AbortSignal.timeout(12000),
   });
-  if (!response.ok) throw new Error("De bron kon niet worden gelezen.");
+  if (!response.ok)
+    throw new Error(
+      response.status === 401 || response.status === 403
+        ? "bron_toegang"
+        : "De bron kon niet worden gelezen.",
+    );
   const body = await response.text();
   if (body.length > 2 * 1024 * 1024) throw new Error("Bronantwoord te groot.");
   const payload = JSON.parse(body);

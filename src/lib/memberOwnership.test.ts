@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from "vitest";
-import { readMemberOwnershipLinks } from "./memberOwnership.server";
+import {
+  readMemberOwnershipLinks,
+  ownershipFailureReason,
+} from "./memberOwnership.server";
 const ROOT = "11111111-1111-4111-8111-111111111111",
   PEER = "22222222-2222-4222-8222-222222222222";
 const ENV = {
@@ -208,5 +211,21 @@ describe("bestaande BCD-koppeling voor brongebonden eigendomsverbanden", () => {
       ).rejects.toThrow();
       expect(f).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("veilige diagnose van de bestaande koppeling", () => {
+  it("geeft alleen een vaste foutcategorie, zonder onderliggende gegevens", () => {
+    expect(
+      ownershipFailureReason(
+        new Error("De bestaande Beleidsmonitor-koppeling is niet beschikbaar."),
+      ),
+    ).toBe("niet_geconfigureerd");
+    expect(ownershipFailureReason(new Error("bron_toegang"))).toBe(
+      "bron_toegang",
+    );
+    expect(ownershipFailureReason(new Error("sensitive-token-or-person"))).toBe(
+      "bron_onbereikbaar",
+    );
   });
 });
