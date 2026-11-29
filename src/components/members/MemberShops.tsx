@@ -15,6 +15,10 @@ const eigendomFoutTekst: Record<string, string> = {
   bron_toegang: "De bron accepteert de bestaande verbinding niet.",
   bron_formaat: "De bron geeft nog geen volledig bruikbaar antwoord.",
   bron_timeout: "De bron antwoordt te langzaam.",
+  bron_http_500: "De bron meldt een interne ophaalfout (500).",
+  bron_http_502: "De bron is tijdelijk niet bereikbaar (502).",
+  bron_http_503: "De bron is tijdelijk niet beschikbaar (503).",
+  bron_runtime: "Het bronverzoek kan in de website nog niet worden uitgevoerd.",
   bron_onbereikbaar: "De bron is momenteel niet bereikbaar.",
 };
 export function MemberShops({ member }: { member: Member }) {
