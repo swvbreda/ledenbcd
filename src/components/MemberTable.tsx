@@ -1,3 +1,4 @@
+import { memberShopSummary } from "@/lib/memberShopSummary";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { ChevronDown, ChevronUp, ExternalLink, Shield } from "lucide-react";
@@ -29,6 +30,8 @@ const LogoThumb = ({ url, naam, size = 36 }: { url?: string; naam: string; size?
 interface MemberTableProps {
   members: Member[];
   compact?: boolean;
+  /** Authorized multiple-shop view only; no member data is rewritten. */
+  shopCounts?: Record<number,number>;
 }
 
 type SortKey = "id" | "naam" | "oprichtingJaar" | "aantalLocaties" | "gemeenten" | "jarenLid";
@@ -54,7 +57,7 @@ const getJubileumTier = (jaren: number): { bg: string; text: string; label: stri
   return { bg: "bg-muted", text: "text-muted-foreground", label: "" };
 };
 
-const MemberTable = ({ members, compact }: MemberTableProps) => {
+const MemberTable = ({ members, compact, shopCounts }: MemberTableProps) => {
   const [sortKey, setSortKey] = useState<SortKey>("id");
   const [sortAsc, setSortAsc] = useState(true);
   const navigate = useNavigate();
@@ -86,6 +89,9 @@ const MemberTable = ({ members, compact }: MemberTableProps) => {
   const isLead = (m: Member) => allLeads.some((l) => l.id === m.id);
   const getKey = (m: Member) => (isLead(m) ? `lead-${m.id}` : `member-${m.id}`);
 
+  const shopNumber = (m: Member) => shopCounts ? Math.max(memberShopSummary(m).vastgelegd, m.aantalLocaties || 0, shopCounts[m.id] || 0) : m.aantalLocaties;
+  const shopLabel = (m: Member) => shopCounts && (shopCounts[m.id] || 0) > Math.max(memberShopSummary(m).vastgelegd, m.aantalLocaties || 0) ? `${shopNumber(m)} gekoppeld` : `${shopNumber(m)} loc.`;
+
   const sorted = [...members].sort((a, b) => {
     // Leads always at the bottom
     const aLead = isLead(a);
@@ -104,8 +110,8 @@ const MemberTable = ({ members, compact }: MemberTableProps) => {
       return sortAsc ? av - bv : bv - av;
     }
 
-    const av = a[sortKey] ?? 0;
-    const bv = b[sortKey] ?? 0;
+    const av = sortKey === "aantalLocaties" ? shopNumber(a) : a[sortKey] ?? 0;
+    const bv = sortKey === "aantalLocaties" ? shopNumber(b) : b[sortKey] ?? 0;
     if (typeof av === "string" && typeof bv === "string") {
       return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
     }
@@ -176,7 +182,7 @@ const MemberTable = ({ members, compact }: MemberTableProps) => {
                 <span className={`px-1.5 py-0.5 rounded-sm text-[11px] font-medium ${tier.bg} ${tier.text}`}>{jarenLid}jr</span>
               );
             })()}
-            <span className="text-[11px] tabular-nums text-muted-foreground whitespace-nowrap">{m.aantalLocaties} loc.</span>
+            <span className="text-[11px] tabular-nums text-muted-foreground whitespace-nowrap">{shopLabel(m)}</span>
             <ExternalLink size={12} className="text-muted-foreground" />
           </div>
         </div>
@@ -326,7 +332,7 @@ const MemberTable = ({ members, compact }: MemberTableProps) => {
                 <td className="px-4 py-3 text-center text-muted-foreground tabular-nums">
                   {member.oprichtingJaar || "—"}
                 </td>
-                <td className="px-4 py-3 text-center tabular-nums">{member.aantalLocaties}</td>
+                <td className="px-4 py-3 text-center tabular-nums">{shopCounts ? shopLabel(member) : member.aantalLocaties}</td>
                 <td className="px-4 py-3">
                   <span className="text-muted-foreground text-xs">
                     {gemeenten.join(", ")}

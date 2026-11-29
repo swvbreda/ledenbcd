@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "@/lib/router-compat";
+import { useMemo, useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { ArrowLeft, Building2, Check, Link2, RefreshCw, Search, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useMembersData } from "@/contexts/MembersDataContext";
@@ -44,6 +44,8 @@ type Vergunning = "vergund" | "alle";
 
 const CoffeeshopRegisterPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedShop = searchParams.get("shop");
   const { isAdmin, isBoard } = useAuth();
   const allowed = isAdmin || isBoard;
 
@@ -59,6 +61,9 @@ const CoffeeshopRegisterPage = () => {
   const [koppeling, setKoppeling] = useState<Koppeling>("alle");
   const [vergunning, setVergunning] = useState<Vergunning>("vergund");
   const [detail, setDetail] = useState<RegisterShop | null>(null);
+  useEffect(() => {
+    if (allowed && requestedShop && !isLoading) setDetail(shops.find(s => s.id === requestedShop) ?? null);
+  }, [allowed, requestedShop, isLoading, shops]);
   const [confirmTarget, setConfirmTarget] = useState<{
     shop: RegisterShop;
     proposal: { linkId: string; memberId: number; reden: string | null; score: number | null } | null;
