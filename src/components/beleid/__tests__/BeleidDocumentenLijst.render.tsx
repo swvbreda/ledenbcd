@@ -8,6 +8,7 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: () => fetchDocs, createSe
 vi.mock("@/lib/bcdDocumenten.functions", () => ({ getBcdDocumenten: {}, getBcdGemeenten: {} }));
 
 import BeleidDocumentenLijst from "@/components/beleid/BeleidDocumentenLijst";
+import BeleidDocumentenKiezer from "@/components/beleid/BeleidDocumentenKiezer";
 
 const g = { gm_code: "GM0363", naam: "Amsterdam" };
 const d = (id: string, datum: string | null) => ({ id, titel: `Stuk ${id}`, documentdatum: datum, documentsoort: "Raadsbesluit", gemeente: g, bron_url: `https://bron.nl/${id}` });
@@ -64,5 +65,29 @@ describe("BeleidDocumentenLijst", () => {
     await screen.findByRole("alert");
     expect(fetchDocs).not.toHaveBeenCalled();
     expect(screen.queryByText("Documenten ophalen…")).toBeNull();
+  });
+
+  it("recovers a rejected authenticated document call through an explicit retry", async () => {
+    fetchDocs.mockRejectedValueOnce(new Error("Unauthorized: Invalid token"))
+      .mockResolvedValueOnce({ status: "ok", gemeente: g, documenten: [d("recovered", null)], volgende_cursor: null });
+    wrap(<BeleidDocumentenLijst gmCode="GM0363" />);
+    await screen.findByRole("alert");
+    expect(fetchDocs).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }));
+    await screen.findByRole("link", { name: /Stuk recovered/ });
+    expect(fetchDocs).toHaveBeenCalledTimes(2);
+  });
+
+  it("recovers municipality transport failure then reads the selected municipality", async () => {
+    fetchDocs.mockRejectedValueOnce(new Error("Unauthorized: No authorization header provided"))
+      .mockResolvedValueOnce({ status: "ok", gemeenten: [g] })
+      .mockResolvedValueOnce({ status: "ok", gemeente: g, documenten: [d("selected", null)], volgende_cursor: null });
+    wrap(<BeleidDocumentenKiezer />);
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Opnieuw proberen" }));
+    fireEvent.change(await screen.findByRole("combobox"), { target: { value: "GM0363" } });
+    await screen.findByRole("link", { name: /Stuk selected/ });
+    expect(fetchDocs).toHaveBeenCalledTimes(3);
+    expect(fetchDocs.mock.calls[2]?.[0]).toEqual({ data: { gm_code: "GM0363", cursor: null } });
   });
 });

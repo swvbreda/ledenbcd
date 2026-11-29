@@ -157,10 +157,12 @@ async function sourceGet(origin: string, path: string, key: string, fetchImpl: F
   try {
     const res = await fetchImpl(`${origin}${path}`, {
       method: "GET",
-      redirect: "error",
+      // Workers reject "error" before sending; manual never forwards the HMAC to Location.
+      redirect: "manual",
       signal,
       headers: { Accept: "application/json", [DOC_HEADER]: key },
     });
+    if (res.status >= 300 && res.status < 400) { await res.body?.cancel(); throw new BronFout("bron_onbereikbaar"); }
     if (res.status === 401 || res.status === 403) { await res.body?.cancel(); throw new BronFout("niet_geconfigureerd"); }
     if (res.status === 404) { await res.body?.cancel(); throw new BronFout("bronroute_ontbreekt"); }
     if (!res.ok) { await res.body?.cancel(); throw new BronFout("bron_onbereikbaar"); }

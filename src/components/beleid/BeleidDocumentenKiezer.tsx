@@ -5,7 +5,7 @@ import { Loader2, Notebook } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { getBcdGemeenten } from "@/lib/bcdDocumenten.functions";
 import { Button } from "@/components/ui/button";
-import BeleidDocumentenLijst, { FOUT_TEKST } from "./BeleidDocumentenLijst";
+import BeleidDocumentenLijst, { FOUT_TEKST, OPHAAL_FOUT_TEKST } from "./BeleidDocumentenLijst";
 
 /** Alfabetische keuze uit alle gemeenten van de Beleidsmonitor (ook zonder aangesloten shop). */
 export default function BeleidDocumentenKiezer() {
@@ -45,7 +45,7 @@ export default function BeleidDocumentenKiezer() {
         </>
       ) : (
         <div className="space-y-2"><div role="alert" className="p-3 rounded-lg text-sm bg-destructive/10 text-destructive">
-          {FOUT_TEKST[q.data?.status === "fout" ? q.data.reden : "bron_onbereikbaar"]}
+          {q.isError ? OPHAAL_FOUT_TEKST : FOUT_TEKST[q.data?.status === "fout" ? q.data.reden : "bron_onbereikbaar"]}
         </div><Button variant="outline" size="sm" disabled={q.isFetching} onClick={() => q.refetch()}>Opnieuw proberen</Button></div>
       )}
     </section>

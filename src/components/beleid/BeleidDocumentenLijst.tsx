@@ -7,6 +7,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { getBcdDocumenten } from "@/lib/bcdDocumenten.functions";
 import type { DocumentenResultaat, FoutReden } from "@/lib/bcdDocumenten";
 
+// An RPC rejection may be session/transport failure, not a response from the source.
+export const OPHAAL_FOUT_TEKST = "Het ophalen is niet gelukt. Controleer je verbinding en sessie en probeer opnieuw.";
+
 export const FOUT_TEKST: Record<FoutReden, string> = {
   geen_toegang: "Je hebt geen toegang tot deze bronstukken.",
   niet_geconfigureerd: "De koppeling met de Beleidsmonitor is nog niet ingericht. Dit zegt niets over het aantal publicaties.",
@@ -50,7 +53,7 @@ export default function BeleidDocumentenLijst({ gemeentenaam, gmCode }: Props) {
   const errorPage = q.data?.pages.find((p) => p.status === "fout") as Extract<DocumentenResultaat, { status: "fout" }> | undefined;
   if (q.isError || !first || (first.status === "fout")) {
     const reden = errorPage?.reden ?? "bron_onbereikbaar";
-    return <div className="space-y-2"><Melding tone="error" text={FOUT_TEKST[reden]} /><Button variant="outline" size="sm" disabled={q.isFetching} onClick={() => q.refetch()}>Opnieuw proberen</Button></div>;
+    return <div className="space-y-2"><Melding tone="error" text={q.isError ? OPHAAL_FOUT_TEKST : FOUT_TEKST[reden]} /><Button variant="outline" size="sm" disabled={q.isFetching} onClick={() => q.refetch()}>Opnieuw proberen</Button></div>;
   }
   if (first.status === "niet_gekoppeld") {
     return <Melding text="Deze gemeente is niet gekoppeld aan de Beleidsmonitor, dus er kunnen geen bronstukken worden getoond." />;

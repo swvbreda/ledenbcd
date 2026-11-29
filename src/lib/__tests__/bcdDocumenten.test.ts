@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
+import { createServer, type Server } from "node:http";
 import {
   BronFout, DOC_HEADER, deriveDocumentKey, fetchDocumenten, fetchGemeenten, resolveGmCode, sourceOrigin,
 } from "../bcdDocumenten";
@@ -31,7 +32,70 @@ describe("bcdDocumenten", () => {
     expect(url).toBe("https://coffeeshopbeleid.com/api/public/bcd-documenten/v1/documenten?gm_code=GM0363&limit=20");
     expect(url).not.toContain("k123");
     expect((init.headers as Record<string, string>)[DOC_HEADER]).toBe("k123");
-    expect(init.redirect).toBe("error");
+    expect(init.redirect).toBe("manual");
+  });
+
+  it("successfully reads the fixed municipalities path with header-only authentication", async () => {
+    const gemeenten = [{ gm_code: "GM0363", naam: "Amsterdam" }];
+    const f = vi.fn<typeof fetch>(async () => json({ versie: 1, gemeenten }));
+    expect(await fetchGemeenten("https://coffeeshopbeleid.com", "test-document-key", f)).toEqual(gemeenten);
+    expect(f).toHaveBeenCalledTimes(1);
+    const call = f.mock.calls[0];
+    if (!call) throw new Error("Expected a source request");
+    expect(call[0]).toBe("https://coffeeshopbeleid.com/api/public/bcd-documenten/v1/gemeenten");
+    expect(call[1]?.redirect).toBe("manual");
+    expect(new Headers(call[1]?.headers).get(DOC_HEADER)).toBe("test-document-key");
+  });
+
+  it.each([300, 301, 302, 303, 304, 305, 306, 307, 308, 399])("rejects HTTP %i before parsing or following Location", async (status) => {
+    const response = new Response(status === 304 ? null : "redirect", {
+      status, headers: { Location: "https://other.example/collect" },
+    });
+    const cancel = response.body ? vi.spyOn(response.body, "cancel") : null;
+    const f = vi.fn<typeof fetch>(async () => response);
+    expect(await reden(fetchGemeenten("https://coffeeshopbeleid.com", "test-document-key", f))).toBe("bron_onbereikbaar");
+    expect(f).toHaveBeenCalledTimes(1);
+    if (cancel) expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("real HTTP redirect does not contact its destination or forward the document header", async () => {
+    let destinationHits = 0;
+    let sourceHeader: string | string[] | undefined;
+    const destination = createServer((_request, response) => {
+      destinationHits += 1;
+      response.end("must not be reached");
+    });
+    const listen = async (server: Server) => {
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("Missing test server port");
+      return `http://127.0.0.1:${address.port}`;
+    };
+    const close = (server: Server) => new Promise<void>((resolve, reject) => {
+      server.closeAllConnections();
+      server.close((error) => error ? reject(error) : resolve());
+    });
+    const target = await listen(destination);
+    const source = createServer((request, response) => {
+      sourceHeader = request.headers[DOC_HEADER];
+      response.writeHead(302, { Location: `${target}/collect` });
+      response.end("redirect");
+    });
+    try {
+      const localSource = await listen(source);
+      // Only the test transport substitutes localhost; production origin/path stay fixed.
+      const transport = vi.fn<typeof fetch>((url, init) => {
+        expect(url).toBe("https://coffeeshopbeleid.com/api/public/bcd-documenten/v1/gemeenten");
+        expect(String(url)).not.toContain("test-document-key");
+        return fetch(`${localSource}/gemeenten`, init);
+      });
+      expect(await reden(fetchGemeenten("https://coffeeshopbeleid.com", "test-document-key", transport))).toBe("bron_onbereikbaar");
+      expect(transport).toHaveBeenCalledTimes(1);
+      expect(sourceHeader).toBe("test-document-key");
+      expect(destinationHits).toBe(0);
+    } finally {
+      await Promise.all([close(source), close(destination)]);
+    }
   });
 
   it("caps limit at 50 and rejects bad gm_code/cursor before any request", async () => {

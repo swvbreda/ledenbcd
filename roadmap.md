@@ -1,5 +1,11 @@
 # Roadmap
 
+## Beleid en documenten — redirectreparatie 29 november (niet publiceren)
+- [x] Actuele werkstand gecontroleerd; officiële Cloudflare-documentatie en runtimebron bevestigen dat redirect:error niet wordt ondersteund.
+- [x] Alleen manual + expliciete 3xx-weigering toegevoegd; vaste bronpaden/HMAC/authrechten behouden, geen doorsturen naar Location.
+- [ ] Gerichte succes-, redirect-/headerveiligheids-, timeout- en fouttests plus automatische bouwcontrole verifiëren.
+- [ ] Ingelogde productie-E2E: bestaande geautoriseerde app-sessie ontbreekt; geen mint of live verzoektellerwrites toegestaan. Publicatie wacht op review.
+
 ## Project monitoring: categoriecontrole bestuurstaakstatus
 - [x] Hoofdletterfout bevestigd in actuele code en database; migratie 0089 herstelt uitsluitend de opgeslagen categoriesleutel, geen taak-/accountwijzigingen.
 - [x] Echte categoriedefault/constraint en toegewezen bestuurder/admin getest: SQL-proeven en 5 renderchecks geslaagd; regressie faalt aantoonbaar zonder 0089. Actuele databasefunctie teruggelezen en bouw OK; geen live taakmutatie of publicatie. Ingelogde eindcontrole door gebruiker blijft nodig.
