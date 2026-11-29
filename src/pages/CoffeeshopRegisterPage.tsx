@@ -97,10 +97,10 @@ const CoffeeshopRegisterPage = () => {
     return map;
   }, [links]);
 
-  /** Vergunde shops: de basis voor alle cijfers op deze pagina. */
+  /** Meetellende coffeeshops volgens de centrale registerselectie; dit is geen vergunningstoets. */
   const actief = useMemo(() => shops.filter(isActiveShop), [shops]);
 
-  /** Zichtbare shops: standaard alleen vergund, optioneel alle niet-vervallen. */
+  /** Zichtbare shops: standaard de centrale registerselectie, optioneel alle niet-vervallen dossiers. */
   const zichtbaar = useMemo(
     () => (vergunning === "vergund" ? actief : shops.filter((s) => !s.vervallen)),
     [vergunning, actief, shops],
@@ -224,7 +224,7 @@ const CoffeeshopRegisterPage = () => {
                 </p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Vergunningen bijgewerkt</p>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Registerdossiers bijgewerkt</p>
                 <p className="tabular-nums">{syncState.shops_synced ?? 0}</p>
               </div>
               <div>
@@ -248,7 +248,7 @@ const CoffeeshopRegisterPage = () => {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Vergunde coffeeshops in NL", value: actief.length, filter: "alle" as Koppeling },
+          { label: "Coffeeshops in ons register", value: actief.length, filter: "alle" as Koppeling, hint: "Volgens de landelijke registerselectie van Beleidsmonitor." },
           { label: "Gekoppeld aan leden", value: bevestigd, filter: "lid" as Koppeling },
           { label: "Voorstellen te bevestigen", value: voorstellen, filter: "voorstel" as Koppeling },
           { label: "Gemeenten", value: gemeentenVergund, filter: null },
@@ -267,6 +267,7 @@ const CoffeeshopRegisterPage = () => {
             >
               <p className="text-xs uppercase tracking-wide text-muted-foreground">{k.label}</p>
               <p className="text-2xl font-display tabular-nums mt-1">{k.value}</p>
+              {k.hint && <p className="mt-1 text-xs text-muted-foreground">{k.hint}</p>}
             </button>
           );
         })}
@@ -383,8 +384,8 @@ const CoffeeshopRegisterPage = () => {
         <Select value={vergunning} onValueChange={(v) => setVergunning(v as Vergunning)}>
           <SelectTrigger className="sm:w-56"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="vergund">Alleen vergund</SelectItem>
-            <SelectItem value="alle">Incl. aanvragen &amp; weigeringen</SelectItem>
+            <SelectItem value="vergund">Bestaande coffeeshops</SelectItem>
+            <SelectItem value="alle">Alle registerdossiers</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -562,3 +563,4 @@ const CoffeeshopRegisterPage = () => {
 };
 
 export default CoffeeshopRegisterPage;
+
