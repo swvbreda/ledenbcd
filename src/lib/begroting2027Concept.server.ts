@@ -212,7 +212,7 @@ export const CONTROLEPUNTEN: string[] = [
   "7th Heaven: twee shops behouden; groepsindeling nog te bevestigen.",
   "The Plug en Dampkring: bestaande aantallen behouden waar de website de groepsindeling niet volledig bevestigt.",
 ];
-export const BEGROTE_CONTRIBUTIE_2027 = 407500;
+export const BEGROTE_CONTRIBUTIE_2027 = 421000;
 
 export type ConceptLine = { name: string; budgeted: number; actual2026: number | null; basis: string };
 export type ConceptCategory = { name: string; lines: ConceptLine[] };
@@ -282,7 +282,7 @@ export const WERKGEVER_WAARSCHUWING_INTERN = "Loonbudget €102.000 (voorlopig, 
 export const WERKGEVER_WAARSCHUWING = "Personeelskosten zijn een voorlopige raming; de werkgeverskosten 2027 zijn nog niet definitief.";
 
 /** Reserve is een balansdoel (resultaatbestemming), géén kostenpost. Beginreserve is een voorlopige aanname, geen geverifieerde balans. */
-export const RESERVE_2027 = { begin: 115000, beginVoorlopig: true, toevoeging: 15000, eind: 130000 } as const;
+export const RESERVE_2027 = { begin: 115000, beginVoorlopig: true, toevoeging: 28500, eind: 130000 } as const;
 
 export function conceptTotals(cats: readonly ConceptCategory[], incomeFull: number) {
   const perCategory = cats.map((c) => ({ name: c.name, total: c.lines.reduce((s, l) => s + l.budgeted, 0) }));
@@ -328,7 +328,7 @@ export async function begroting2027ForCaller(client: RoleClient, userId: string)
     reserve: { ...RESERVE_2027 },
     uitgaven: UITGAVEN_2027.map((c) => ({ name: c.name, lines: c.lines.map((l) => ({ ...l })) })),
     inkomsten: [
-      { name: "Contributies", budgeted: BEGROTE_CONTRIBUTIE_2027, actual2026: null, basis: "Voorzichtig begroot op €407.500; de volledige staffelraming staat hierboven. Verschil is ruimte voor niet ontvangen contributies." },
+      { name: "Contributies", budgeted: BEGROTE_CONTRIBUTIE_2027, actual2026: null, basis: "Begroot volgens de 123 jaarlijkse contributieregelingen voor 5 januari 2027: €421.000." },
       { name: "Donaties en overige baten", budgeted: 0, actual2026: null, basis: "Niet bevestigd; daarom niet geraamd." },
     ],
   };

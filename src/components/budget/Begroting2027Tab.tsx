@@ -127,13 +127,12 @@ export default function Begroting2027Tab() {
           <Section title="Resultaat (plan)">
             <table className="w-full text-sm">
               <tbody>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Contributie (voorzichtig begroot)</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income} /></td></tr>
+                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote contributie</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Overige inkomsten</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.other} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote uitgaven</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.expenses} /></td></tr>
                 <tr className="bg-primary/5 font-semibold"><td className="px-3 py-2">Planresultaat 2027</td><td className={`px-3 py-2 text-right ${view.result < 0 ? "text-destructive" : ""}`}><CurrencyText value={view.result} /></td></tr>
               </tbody>
             </table>
-            <p className="px-3 py-2 text-xs text-muted-foreground">Voorzichtig begroot op €407.500. Het verschil met de staffelraming biedt ruimte voor niet ontvangen contributies. Concept, geen werkelijk resultaat.</p>
           </Section>
 
           <div className="overflow-hidden rounded-lg border border-border">
