@@ -74,7 +74,6 @@ export default function Begroting2027Tab() {
 
       <div className="mt-4">
         <BudgetVsActualTable categories={view.categories} year={2027} concept />
-        <p className="mt-2 text-xs text-muted-foreground">Ramingen, geen boekingen. Begrotingsruimte is geen banksaldo. Klik op een post voor de onderbouwing.</p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1fr_420px]">
