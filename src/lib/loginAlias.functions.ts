@@ -114,3 +114,27 @@ export const externSignUp = createServerFn({ method: "POST" })
     if (error || r.session) return { ok: false as const };
     return { ok: true as const };
   });
+
+/** Admin-only: status of the fixed department-address designations. */
+export const listAliasDesignations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { rpc } = await admin();
+    const { data: isAdmin } = await rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (isAdmin !== true || !(await loginAliasesEnabled())) return [];
+    const { data, error } = await rpc("login_alias_designation_status", {});
+    if (error) return [];
+    return (data ?? []) as Array<{ alias_email: string; person_label: string; person_email: string; has_account: boolean; alias_status: string | null }>;
+  });
+
+/** Admin assignment without mail or code; actor is the verified session user, never caller input. */
+export const linkAliasDirect = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => z.object({ aliasEmail: z.string().email().max(254) }).parse(v))
+  .handler(async ({ context, data }) => {
+    if (!(await loginAliasesEnabled())) return { ok: false, message: "Niet geactiveerd." };
+    const { rpc } = await admin();
+    const { data: r, error } = await rpc("login_alias_admin_link", { _actor: context.userId, _alias_email: data.aliasEmail.trim().toLowerCase() });
+    if (error) return { ok: false, message: error.message?.includes("no_account") ? "De aangewezen persoon heeft (nog) geen eenduidig actief account." : reason(error) };
+    return { ok: true, message: r === "already_active" ? "Was al gekoppeld." : "Direct gekoppeld." };
+  });

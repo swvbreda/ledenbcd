@@ -3783,6 +3783,27 @@ export type Database = {
         }
         Relationships: []
       }
+      login_alias_designations: {
+        Row: {
+          alias_email: string
+          created_at: string
+          person_email: string
+          person_label: string
+        }
+        Insert: {
+          alias_email: string
+          created_at?: string
+          person_email: string
+          person_label: string
+        }
+        Update: {
+          alias_email?: string
+          created_at?: string
+          person_email?: string
+          person_label?: string
+        }
+        Relationships: []
+      }
       login_alias_events: {
         Row: {
           actor: string | null
@@ -7549,6 +7570,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      login_alias_admin_link: {
+        Args: { _actor: string; _alias_email: string }
+        Returns: string
+      }
       login_alias_admin_request: {
         Args: {
           _actor: string
@@ -7564,6 +7589,16 @@ export type Database = {
       login_alias_approve: {
         Args: { _actor: string; _alias_id: string; _note: string }
         Returns: boolean
+      }
+      login_alias_designation_status: {
+        Args: never
+        Returns: {
+          alias_email: string
+          alias_status: string
+          has_account: boolean
+          person_email: string
+          person_label: string
+        }[]
       }
       login_alias_rate_ok: {
         Args: { _key: string; _max: number; _window: string }

@@ -687,6 +687,13 @@
       "when": 1796064108232,
       "tag": "0097_login_email_aliases",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1796068366188,
+      "tag": "0098_migration",
+      "breakpoints": true
     }
   ]
 }
