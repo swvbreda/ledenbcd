@@ -2715,9 +2715,12 @@ export type Database = {
       identity_consolidations: {
         Row: {
           applied_at: string
+          audit_method: string
+          auth_archived_at: string | null
           canonical_user_id: string
           decision_key: string
           decision_note: string
+          execution_phase: string
           id: string
           retired_user_id: string
           rolled_back_at: string | null
@@ -2726,9 +2729,12 @@ export type Database = {
         }
         Insert: {
           applied_at?: string
+          audit_method?: string
+          auth_archived_at?: string | null
           canonical_user_id: string
           decision_key: string
           decision_note: string
+          execution_phase?: string
           id?: string
           retired_user_id: string
           rolled_back_at?: string | null
@@ -2737,9 +2743,12 @@ export type Database = {
         }
         Update: {
           applied_at?: string
+          audit_method?: string
+          auth_archived_at?: string | null
           canonical_user_id?: string
           decision_key?: string
           decision_note?: string
+          execution_phase?: string
           id?: string
           retired_user_id?: string
           rolled_back_at?: string | null
@@ -7162,6 +7171,31 @@ export type Database = {
       bcd_loc_name: { Args: { a: string; b: string }; Returns: boolean }
       bcd_loc_norm: { Args: { t: string }; Returns: string }
       bcd_loc_physical: { Args: { a: Json; b: Json }; Returns: boolean }
+      board_consolidation_finish: {
+        Args: { _decision: string }
+        Returns: string
+      }
+      board_consolidation_pairs: {
+        Args: never
+        Returns: {
+          alias_email: string
+          board_id: string
+          canonical_id: string
+          decision_key: string
+          member_id: number
+          person_name: string
+          primary_email: string
+          source_id: string
+        }[]
+      }
+      board_consolidation_prepare: {
+        Args: { _decision: string }
+        Returns: string
+      }
+      board_consolidation_rollback: {
+        Args: { _decision: string }
+        Returns: string
+      }
       board_minutes_adopt: {
         Args: { p_confirm: boolean; p_version: string }
         Returns: undefined
@@ -7531,6 +7565,16 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      identity_is_retired: { Args: { _uid: string }; Returns: boolean }
+      identity_survey_completions: {
+        Args: { _survey?: string }
+        Returns: {
+          id: string
+          location_name: string
+          survey_id: string
+          user_id: string
+        }[]
       }
       is_board_member: { Args: { _user_id: string }; Returns: boolean }
       is_contribution_exempt: {

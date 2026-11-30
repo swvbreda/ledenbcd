@@ -93,7 +93,7 @@ export default function EnqueteInvullenPage() {
       const [{ data: s }, { data: q }, { data: c }] = await Promise.all([
         supabase.from("surveys").select("*").eq("id", id).single(),
         supabase.from("survey_questions").select("*").eq("survey_id", id).order("sort_order"),
-        supabase.from("survey_completions").select("id, location_name").eq("survey_id", id).eq("user_id", user.id),
+        supabase.rpc("identity_survey_completions", { _survey: id }),
       ]);
       setSurvey(s as Survey | null);
       setQuestions(

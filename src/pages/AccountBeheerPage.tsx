@@ -54,6 +54,9 @@ interface UserAccount {
   role: string;
   member_id: number | null;
   member_ids: number[];
+  archived?: boolean;
+  canonical_user_id?: string | null;
+  canonical_email?: string | null;
 }
 
 interface ExternalOrgLink {
@@ -114,6 +117,7 @@ const AccountBeheerPage = () => {
   }, []);
 
   const getRoleLabel = (role: string, isReviewer?: boolean) => {
+    if (role === "archived") return "Gearchiveerd";
     if (isReviewer) return "Reviewer (App Store)";
     if (role === "admin") return "Admin";
     if (role === "extern") return "Extern";
@@ -163,6 +167,7 @@ const AccountBeheerPage = () => {
   };
 
   const getDisplayInfo = (u: UserAccount): { label: string; personName: string; isBoard: boolean; memberIds: number[]; orgLinks: ExternalOrgLink[]; contactMatch: AccountContactMatch | null; contactMemberId: number | null } => {
+    if (u.archived) return { label: "Gearchiveerd · samengevoegd", personName: u.full_name || "", isBoard: false, memberIds: [], orgLinks: [], contactMatch: null, contactMemberId: null };
     const ids = u.member_ids || (u.member_id ? [u.member_id] : []);
     const orgLinks = externalOrgLinksByUser[u.id] ?? [];
     if (isBoardEmail(u.email)) {
@@ -501,6 +506,7 @@ const AccountBeheerPage = () => {
                           {u.id === user?.id && (
                             <span className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded-sm font-semibold w-fit">Jij</span>
                           )}
+                          {u.archived && u.canonical_email && <span className="text-xs text-muted-foreground break-all">Behouden: {u.canonical_email}</span>}
                         </div>
                       </td>
                       <td className="px-2 sm:px-4 py-2 sm:py-3 text-muted-foreground text-xs sm:text-sm">
@@ -533,6 +539,7 @@ const AccountBeheerPage = () => {
                       <td className="px-2 sm:px-4 py-2 sm:py-3 text-muted-foreground hidden lg:table-cell">{formatDate(u.last_sign_in_at)}</td>
                       <td className="px-1 sm:px-4 py-2 sm:py-3">
                         <div className="flex items-center gap-0.5 sm:gap-1">
+                          {!u.archived && <>
                           <button
                             onClick={() => { setEditUser(u); setEditEmail(u.email); setEditRole(u.role); setEditName(getDisplayInfo(u).personName); }}
                             className="p-1 sm:p-1.5 rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
@@ -548,6 +555,7 @@ const AccountBeheerPage = () => {
                               <Trash2 size={12} className="sm:hidden" /><Trash2 size={14} className="hidden sm:block" />
                             </button>
                           )}
+                          </>}
                         </div>
                       </td>
                     </tr>

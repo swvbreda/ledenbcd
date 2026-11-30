@@ -1,4 +1,5 @@
 import { isLoginAliasEmail } from '../_shared/loginAlias.ts';
+import { isArchivedMutation } from '../_shared/consolidationTarget.ts';
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
@@ -123,6 +124,17 @@ Deno.serve(async (req) => {
 
     const action = (url.searchParams.get("action") || (payload.action as string) || "list").toLowerCase();
 
+    // Archive protection is server-owned, including deletes/role/password changes.
+    const { data: consolidations, error: consolidationError } = await adminClient
+      .from("identity_consolidations").select("canonical_user_id,retired_user_id,snapshot").eq("status", "applied");
+    if (consolidationError) throw new Error("Accountarchief kon niet worden gecontroleerd");
+    const archived = new Map((consolidations ?? []).map(c => [c.retired_user_id, c]));
+    if (isArchivedMutation(action, payload.user_id, new Set(archived.keys()))) {
+      return new Response(JSON.stringify({ error: "Dit bronaccount is gearchiveerd. Gebruik het behouden persoonlijke account." }), {
+        status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (action === "list") {
       // Auth returns max 50 per page by default; fetch all pages.
       const users: any[] = [];
@@ -147,12 +159,15 @@ Deno.serve(async (req) => {
 
       const result = users.map((u) => ({
         id: u.id,
-        email: u.email,
+        email: (archived.get(u.id)?.snapshot as Record<string, unknown> | undefined)?.source_email ?? u.email,
+        archived: archived.has(u.id),
+        canonical_user_id: archived.get(u.id)?.canonical_user_id ?? null,
+        canonical_email: (archived.get(u.id)?.snapshot as Record<string, unknown> | undefined)?.canonical_email ?? null,
         created_at: u.created_at,
         last_sign_in_at: u.last_sign_in_at,
-        full_name: (u.user_metadata as Record<string, unknown> | undefined)?.full_name ?? null,
+        full_name: (archived.get(u.id)?.snapshot as Record<string, unknown> | undefined)?.person_name ?? (u.user_metadata as Record<string, unknown> | undefined)?.full_name ?? null,
         is_reviewer: !!((u.user_metadata as Record<string, unknown> | undefined)?.is_reviewer),
-        role: roleMap.get(u.id) || "user",
+        role: archived.has(u.id) ? "archived" : roleMap.get(u.id) || "user",
         member_ids: profileMap.get(u.id) || [],
         member_id: (profileMap.get(u.id) || [])[0] || null,
       }));

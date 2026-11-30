@@ -45,9 +45,7 @@ export default function EnquetesPage() {
 
     if (user) {
       const { data: compData } = await supabase
-        .from("survey_completions")
-        .select("survey_id")
-        .eq("user_id", user.id);
+        .rpc("identity_survey_completions");
       setCompletions((compData ?? []).map((c: any) => c.survey_id));
     }
 
