@@ -114,22 +114,12 @@ export default function Begroting2027Tab() {
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Verwacht beginsaldo 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Verwacht eindsaldo 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027 + view.result} /></td></tr>
                 <tr><td className="px-3 py-1.5">Reserve: {eur(B.reserve.begin)} + {eur(B.reserve.toevoeging)} groeiend onvoorzien</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.reserve.eind} /></td></tr>
+                <tr className="border-t border-border/50"><td className="px-3 py-1.5">Extra reserve</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027 + view.result - B.reserve.eind} /></td></tr>
               </tbody>
             </table>
           </Section>
 
           <p role="note" className="rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-xs text-foreground">{B.werkgeverWaarschuwing}</p>
-
-          <Section title="Resultaat (plan)">
-            <table className="w-full text-sm">
-              <tbody>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote contributie</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Overige inkomsten</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.other} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote uitgaven</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.expenses} /></td></tr>
-                <tr className="bg-primary/5 font-semibold"><td className="px-3 py-2">Planresultaat 2027</td><td className={`px-3 py-2 text-right ${view.result < 0 ? "text-destructive" : ""}`}><CurrencyText value={view.result} /></td></tr>
-              </tbody>
-            </table>
-          </Section>
 
           <div className="overflow-hidden rounded-lg border border-border">
             <div className="flex items-center gap-2 bg-muted/50 px-3 py-2"><StickyNote size={14} /><h3 className="text-sm font-semibold">Notities</h3></div>
