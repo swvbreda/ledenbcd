@@ -36,14 +36,14 @@ describe("Uitgavenraming 2027", () => {
   const t = conceptTotals(UITGAVEN_2027, 421000);
   it("groepstotalen kloppen", () => {
     expect(Object.fromEntries(t.perCategory.map((c) => [c.name, c.total]))).toEqual({
-      "Algemene kosten": 54400, "Dagelijks bestuur": 182000, Advieskosten: 148500, Donaties: 6000,
+      "Algemene kosten": 56300, "Dagelijks bestuur": 184100, Advieskosten: 148500, Donaties: 6000,
     });
   });
-  it("totaal 390.900 en planresultaat +30.100 (volledige staffel)", () => {
-    expect(t.expenses).toBe(390900);
-    expect(t.resultFull).toBe(30100);
+  it("totaal 394.900 en planresultaat +26.100 (volledige staffel)", () => {
+    expect(t.expenses).toBe(394900);
+    expect(t.resultFull).toBe(26100);
   });
-  it("goedgekeurde posten: secretariaat 15.000, onderzoek 20.000, juridisch 100.000, ondersteunend medewerker 45.000, marketing/merchandise 25.000, kantoor 9.000, Voorzitter 107.000", () => {
+  it("goedgekeurde posten: secretariaat 15.000, onderzoek 20.000, juridisch 100.000, ondersteunend medewerker 45.000, marketing/merchandise 25.000, kantoor 10.000, Voorzitter 107.000", () => {
     const line = (n: string) => UITGAVEN_2027.flatMap((c) => c.lines).find((l) => l.name === n)?.budgeted;
     expect(line("Secretariaatskosten")).toBe(15000);
     expect(line("Onderzoek")).toBe(20000);
@@ -51,7 +51,7 @@ describe("Uitgavenraming 2027", () => {
     expect(line("Personeelskosten – Ondersteunend medewerker")).toBe(45000);
     expect(line("Communicatie / marketing / merchandise")).toBe(25000);
     expect(line("Kantoorhuur")).toBe(6000);
-    expect(line("Overige kantoorkosten")).toBe(3000);
+    expect(line("Overige kantoorkosten")).toBe(4000);
     expect(line("Kantoorkosten")).toBeUndefined();
     expect(line("Jaarlijkse onvoorziene uitgaven")).toBeUndefined();
     expect(line("Personeelskosten – Voorzitter")).toBe(107000);
@@ -61,21 +61,21 @@ describe("Uitgavenraming 2027", () => {
     expect(all.filter((l) => /Voorzitter|personeel/i.test(l.name)).map((l) => l.name)).toEqual(["Personeelskosten – Voorzitter", "Personeelskosten – Ondersteunend medewerker"]);
     expect(all.some((l) => l.budgeted === 120000)).toBe(false);
     expect(JSON.stringify(all)).not.toMatch(/Strategiebureau/);
-    expect(line("Ondersteuning")).toBe(10000);
-    expect(line("Onkosten vergoedingen")).toBe(5000);
+    expect(line("Ondersteuning")).toBe(12000);
+    expect(line("Onkosten vergoedingen")).toBe(5100);
   });
-  it("reserve los van kosten: 130.000 reserve en 20.100 extra reserve", () => {
+  it("reserve los van kosten: 130.000 reserve en 16.100 extra reserve", () => {
     expect(RESERVE_2027.beginVoorlopig).toBe(true);
     expect(RESERVE_2027.begin + RESERVE_2027.toevoeging).toBe(RESERVE_2027.eind);
-    expect(t.resultFull - RESERVE_2027.toevoeging).toBe(15100);
+    expect(t.resultFull - RESERVE_2027.toevoeging).toBe(11100);
     expect(RESERVE_2027.eind).toBe(130000);
-    expect(120000 + t.resultFull - RESERVE_2027.eind).toBe(20100);
-    expect(t.expenses + RESERVE_2027.eind + 20100).toBe(541000);
+    expect(120000 + t.resultFull - RESERVE_2027.eind).toBe(16100);
+    expect(t.expenses + RESERVE_2027.eind + 16100).toBe(541000);
     expect(UITGAVEN_2027.flatMap((c) => c.lines).some((l) => /reserve/i.test(l.name))).toBe(false);
   });
   it("snapshot levert uitgaven en contributie 421.000 alleen aan beheerder", async () => {
     const s = await begroting2027ForCaller({ rpc: async () => ({ data: true, error: null }) }, "u1");
-    expect(conceptTotals(s.uitgaven, 421000).expenses).toBe(390900);
+    expect(conceptTotals(s.uitgaven, 421000).expenses).toBe(394900);
     expect(s.reserve).toEqual({ begin: 115000, beginVoorlopig: true, toevoeging: 15000, eind: 130000 });
     expect(s.inkomsten.find((l) => l.name === "Contributies")?.budgeted).toBe(421000);
     expect(s.inkomsten.reduce((a, l) => a + l.budgeted, 0)).toBe(421000);

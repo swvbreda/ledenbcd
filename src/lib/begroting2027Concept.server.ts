@@ -234,12 +234,12 @@ export const PERSONEELSKOSTEN_2027 = {
 
 export const UITGAVEN_2027: ConceptCategory[] = [
   { name: "Algemene kosten", lines: [
-    { name: "Administratiekosten / accountantskosten", budgeted: 5500, actual2026: 4747.30, basis: "Accountant, boekhouding en jaarwerk, plus het administratieve deel van de gezamenlijke (AI-)software. Geen salarisadministratie of arbo." },
+    { name: "Administratiekosten / accountantskosten", budgeted: 5800, actual2026: 4747.30, basis: "Accountant, boekhouding en jaarwerk, plus het administratieve deel van de gezamenlijke (AI-)software. Geen salarisadministratie of arbo." },
     { name: "Kantoorhuur", budgeted: 6000, actual2026: null, basis: "Huur kantoor inclusief btw: € 484 per maand. Vanaf september 2027 minimaal 2% indexatie: minimaal € 5.846,72 per jaar. Begroot € 6.000; definitieve indexatie nog te bevestigen. Exclusief waarborgsom en externe vergaderzalen." },
-    { name: "Overige kantoorkosten", budgeted: 3000, actual2026: null, basis: "Kantoorartikelen en kantoorsoftware, inclusief notulensoftware. Jaarbudget € 3.000 (€ 250 per maand). Exclusief kantoorhuur, algemene ICT en zaalhuur. Dit is een raming; de kosten van 2026 zijn nog niet afzonderlijk uitgesplitst." },
+    { name: "Overige kantoorkosten", budgeted: 4000, actual2026: null, basis: "Kantoorartikelen en kantoorsoftware, inclusief notulensoftware. Jaarbudget € 4.000. Exclusief kantoorhuur, algemene ICT en zaalhuur. Dit is een raming; de kosten van 2026 zijn nog niet afzonderlijk uitgesplitst." },
     { name: "Vergaderkosten", budgeted: 25500, actual2026: 22800.81, basis: "Externe zaalhuur, catering en bijeenkomsten, plus het deel AI-software voor vergadervoorbereiding. Geen vaste kantoorhuur, waarborgsom of notulensoftware." },
-    { name: "ICT / Hosting / Domein / Mail", budgeted: 7000, actual2026: 5864, basis: "Algemene hosting, mail, domeinen en algemene ICT. Gezamenlijke software (zoals Lovable en OpenAI) is per doel over posten verdeeld; elk deel één keer, samen nooit meer dan het brontotaal." },
-    { name: "Bankkosten", budgeted: 400, actual2026: 324.88, basis: "Afgerond op de huidige kosten." },
+    { name: "ICT / Hosting / Domein / Mail", budgeted: 7500, actual2026: 5864, basis: "Algemene hosting, mail, domeinen en algemene ICT. Gezamenlijke software (zoals Lovable en OpenAI) is per doel over posten verdeeld; elk deel één keer, samen nooit meer dan het brontotaal." },
+    { name: "Bankkosten", budgeted: 500, actual2026: 324.88, basis: "Afgerond op de huidige kosten." },
     { name: "Contributies (kosten)", budgeted: 500, actual2026: 418.11, basis: "Afgerond op de huidige kosten." },
     { name: "Representatiekosten", budgeted: 3000, actual2026: 2341.40, basis: "Relatiegeschenken en zakelijke ontvangst buiten vergaderingen, campagnes en merchandise. Geen vergadercatering." },
     { name: "Reiskosten", budgeted: 3500, actual2026: 2719.26, basis: "Vervoer en parkeren." },
@@ -248,8 +248,8 @@ export const UITGAVEN_2027: ConceptCategory[] = [
     { name: "Personeelskosten – Voorzitter", budgeted: PERSONEELSKOSTEN_2027.voorzitter.loon + PERSONEELSKOSTEN_2027.voorzitter.aanvullend, actual2026: null, basis: "Loon en werkgeverslasten van de voorzitter. Binnen dit totaal is € 5.000 voorlopig gereserveerd voor aanvullende voorzieningen van de voorzitter en de gezamenlijke salarisadministratie/arbobasis. Prijs en dekking, ook voor twee werknemers, nog te bevestigen. Een eigen verzuimverzekering kan daaronder vallen; geen bevestigd contract. Voorlopige raming." },
     { name: "Personeelskosten – Ondersteunend medewerker", budgeted: PERSONEELSKOSTEN_2027.ondersteunendMedewerker.jaarbudget, actual2026: null, basis: "Eigen loon, werkgeverslasten en eigen verzuimverzekering/voorzieningen. Gezamenlijke salarisadministratie en arbo staan bij de Voorzitter, niet hier. Uren en salaris nog niet bekend, geen contract." },
     { name: "Secretariaatskosten", budgeted: 15000, actual2026: null, basis: "Uitbesteed secretariaatswerk buiten de uren en taken van de ondersteunend medewerker. Taken vooraf afspreken." },
-    { name: "Ondersteuning", budgeted: 10000, actual2026: 8719.73, basis: "Specialistische externe hulp en het deel AI-software voor werkondersteuning, buiten de taken van beide functies en het secretariaat." },
-    { name: "Onkosten vergoedingen", budgeted: 5000, actual2026: 4410, basis: "Overige aantoonbare zakelijke uitgaven. Elke kostensoort telt één keer, wie ook voorschiet; de terugbetaling zelf is geen extra kost." },
+    { name: "Ondersteuning", budgeted: 12000, actual2026: 8719.73, basis: "Specialistische externe hulp en het deel AI-software voor werkondersteuning, buiten de taken van beide functies en het secretariaat." },
+    { name: "Onkosten vergoedingen", budgeted: 5100, actual2026: 4410, basis: "Overige aantoonbare zakelijke uitgaven. Elke kostensoort telt één keer, wie ook voorschiet; de terugbetaling zelf is geen extra kost." },
   ] },
   { name: "Advieskosten", lines: [
     { name: "Juridische kosten / bestuurlijk advies", budgeted: 100000, actual2026: null, basis: "Brutokostenplafond inclusief niet-aftrekbare btw, vóór PCN-vergoedingen. PCN wordt alleen apart geraamd als er een afspraak is; niet stilzwijgend verrekend." },
