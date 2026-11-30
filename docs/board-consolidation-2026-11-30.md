@@ -39,5 +39,6 @@ Prepared operations can be rolled back before the Auth step without restoring an
 - Production helper readback: canonical admin=true, source user=false, source board=false. Original role rows remain inert archived history, not effective permissions. Original source survey completions remain 1/0/1.
 - Existing `manage-users` deployed (source SHA-256 `fc4bbf54bca16e510af45a226dab1dda4bc05659276ad4253a89e8a2e626b613`); unauthenticated request returns 401.
 - 26 local SQL assertions plus explicit exception tests, 25 logic tests, 7 render tests and Deno check passed; automatic app build OK. No production password/MFA login was attempted, and no unrelated account changed by this procedure.
+- Frontend publication requested for `https://leden.coffeeshopbond.nl` from commit `52e9369b`; the publication tool confirmed scheduling, not completed deployment.
 
 Offline SQL covers the three approved identities, unapproved pair refusal, unique contact/profile/alias conflicts, unreviewed UUID/JSON links, atomicity, source JWT denial, surviving-session/refresh-token failure, idempotence, role/credential preservation, history privacy and rollback. Auth orchestration tests never use real passwords or produce sessions. No password/MFA login is attempted as these people.

@@ -4,7 +4,7 @@
 - [x] Concrete UUID's, unieke profielen/contacten, toewijzingen, historie en MFA gecontroleerd: bronnen bevatten uitsluitend profiel/rol/enquêtevoltooiingen.
 - [x] Begrensde, idempotente procedure gebouwd; 26 lokale SQL-asserties plus expliciete conflictweigeringen, 25 accounttests en 7 schermtests geslaagd; Deno-check en automatische bouw OK.
 - [x] 0101–0103 toegepast; alleen Bernard/Dorine/Stef geconsolideerd. Ondersteunde Auth Admin bronrotatie/ban/tombstone uitgevoerd, nul oude sessies/refresh tokens, drie actieve login-only aliassen, rolhelpers en behouden ledenkoppelingen teruggelezen. manage-users gedeployd; 401 zonder sessie bevestigd.
-- [ ] Frontendpublicatie afronden; echte wachtwoord/MFA-login niet als betrokken personen getest.
+- [x] Frontendpublicatie aangevraagd voor leden.coffeeshopbond.nl vanaf 52e9369b; voltooiing niet als bevestigd geclaimd. Echte wachtwoord/MFA-login niet als betrokken personen getest.
 
 ## Bestuursleden directe inlognaamkoppeling — 30 november
 - [x] Bestuursregister/contactbron/accountconflicten gecontroleerd; Bernard/Dorine/Stef geblokkeerd zonder verliesvrije algemene conversie. Joachim ongewijzigd, Simone overgeslagen.
