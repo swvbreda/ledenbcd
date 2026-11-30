@@ -31,3 +31,18 @@ describe('published department source', () => {
     fetch.mockRestore();
   });
 });
+describe('source fetch is Workers-compatible', () => {
+  it('uses manual redirects and returns parsed people', async () => {
+    const f = vi.fn(async (_u: unknown, init?: RequestInit) => {
+      expect(init?.redirect).toBe('manual');
+      return new Response(fixture, { status: 200, headers: { 'content-type': 'text/html' } });
+    });
+    const r = await readLocalSpokespeople(f as unknown as typeof fetch);
+    expect(r.people).toHaveLength(4);
+  });
+  it('refuses a redirect instead of following it', async () => {
+    const f = vi.fn(async () => new Response(null, { status: 302, headers: { location: 'https://evil.example' } }));
+    await expect(readLocalSpokespeople(f as unknown as typeof fetch)).rejects.toThrow('verwijst door');
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+});

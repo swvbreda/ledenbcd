@@ -1,9 +1,13 @@
 # Roadmap
 
+## Lokale woordvoerders — redirectreparatie 30 november (niet publiceren)
+- [x] Bronfetch redirect error → manual + 3xx-weigering; auth/toegang ongewijzigd, tests geslaagd.
+- [ ] Ingelogde productiecontrole na publicatie door gebruiker.
+
 ## Beleid en documenten — redirectreparatie 29 november (niet publiceren)
 - [x] Actuele werkstand gecontroleerd; officiële Cloudflare-documentatie en runtimebron bevestigen dat redirect:error niet wordt ondersteund.
 - [x] Alleen manual + expliciete 3xx-weigering toegevoegd; vaste bronpaden/HMAC/authrechten behouden, geen doorsturen naar Location.
-- [ ] Gerichte succes-, redirect-/headerveiligheids-, timeout- en fouttests plus automatische bouwcontrole verifiëren.
+- [x] Gerichte succes-, redirect-/headerveiligheids-, timeout- en fouttests plus automatische bouwcontrole verifiëren.
 - [ ] Ingelogde productie-E2E: bestaande geautoriseerde app-sessie ontbreekt; geen mint of live verzoektellerwrites toegestaan. Publicatie wacht op review.
 
 ## Project monitoring: categoriecontrole bestuurstaakstatus

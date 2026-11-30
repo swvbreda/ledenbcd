@@ -1,10 +1,12 @@
 import { parseLocalSpokespeople, SPOKESPEOPLE_SOURCE } from './localSpokespeople';
 
-export async function readLocalSpokespeople() {
+export async function readLocalSpokespeople(fetchImpl: typeof fetch = fetch) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(SPOKESPEOPLE_SOURCE, { signal: controller.signal, redirect: 'error', headers: { Accept: 'text/html' } });
+    // Workers reject redirect "error" before sending; refuse 3xx explicitly instead.
+    const response = await fetchImpl(SPOKESPEOPLE_SOURCE, { signal: controller.signal, redirect: 'manual', headers: { Accept: 'text/html' } });
+    if (response.status >= 300 && response.status < 400) { await response.body?.cancel(); throw new Error('Woordvoerdersbron verwijst door'); }
     if (!response.ok || !response.headers.get('content-type')?.includes('text/html') || !response.body) throw new Error('Woordvoerdersbron niet beschikbaar');
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
