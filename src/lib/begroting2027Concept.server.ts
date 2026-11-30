@@ -253,7 +253,6 @@ export const UITGAVEN_2027: ConceptCategory[] = [
   ] },
   { name: "Advieskosten", lines: [
     { name: "Juridische kosten / bestuurlijk advies", budgeted: 100000, actual2026: null, basis: "Brutokostenplafond inclusief niet-aftrekbare btw, vóór PCN-vergoedingen. PCN wordt alleen apart geraamd als er een afspraak is; niet stilzwijgend verrekend." },
-    { name: "Juridische kosten / bestuurlijk advies (2025)", budgeted: 0, actual2026: null, basis: "Regel behouden voor herkenbare opbouw. Het meegenomen bedrag van € 42.196 is in 2026 opgebruikt en wordt niet opnieuw meegenomen." },
     { name: "Onderzoek", budgeted: 20000, actual2026: null, basis: "Onderzoeksopdrachten, los van juridische kosten. Geen bestaande verplichting." },
     { name: "Communicatie / marketing / merchandise", budgeted: 25000, actual2026: 8849.26, basis: "Campagnes, het deel AI-software voor communicatie en merchandise, inclusief productie, bedrukking en verzending voor de campagne. Geen merchandiseopbrengsten geraamd." },
     { name: "Drukwerk", budgeted: 1500, actual2026: 952.69, basis: "Alleen overig verenigingsdrukwerk; geen merchandise of campagnes." },
