@@ -44,7 +44,7 @@ export default function Begroting2027Tab() {
 
   const view = useMemo(() => {
     if (!B) return null;
-    const income = B.totalFull;
+    const income = B.inkomsten.find((l) => l.name === "Contributies")?.budgeted ?? 0;
     const inkomsten = B.inkomsten.map((l) => (l.name === "Contributies" ? { ...l, budgeted: income } : l));
     const all = [{ name: "Inkomsten", lines: inkomsten }, ...B.uitgaven];
     const lookup = new Map<string, Line>();
@@ -128,13 +128,13 @@ export default function Begroting2027Tab() {
           <Section title="Resultaat (plan)">
             <table className="w-full text-sm">
               <tbody>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Contributie (volledige staffel)</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income} /></td></tr>
+                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Contributie (voorzichtig begroot)</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Overige inkomsten</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.other} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote uitgaven</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.expenses} /></td></tr>
                 <tr className="bg-primary/5 font-semibold"><td className="px-3 py-2">Planresultaat 2027</td><td className={`px-3 py-2 text-right ${view.result < 0 ? "text-destructive" : ""}`}><CurrencyText value={view.result} /></td></tr>
               </tbody>
             </table>
-            <p className="px-3 py-2 text-xs text-muted-foreground">Contributie volgens de volledige staffel; niet vastgesteld, geen werkelijk resultaat.</p>
+            <p className="px-3 py-2 text-xs text-muted-foreground">Voorzichtig begroot op €407.500. Het verschil met de staffelraming biedt ruimte voor niet ontvangen contributies. Concept, geen werkelijk resultaat.</p>
           </Section>
 
           <div className="overflow-hidden rounded-lg border border-border">

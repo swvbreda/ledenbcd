@@ -3,9 +3,9 @@ import { BEGROTING_2027, scenarioTotals, begroting2027ForCaller } from "@/lib/be
 import { parseFinanceSearch } from "@/lib/dossierRegister";
 
 describe("Begroting 2027 concept", () => {
-  it("volledige staffel telt op tot 413.500 en 123 groepen", () => {
+  it("volledige staffel telt op tot 421.000 en 123 groepen", () => {
     const t = scenarioTotals(BEGROTING_2027.rows);
-    expect(t.full).toBe(413500);
+    expect(t.full).toBe(421000);
     expect(t.groups).toBe(123);
     expect(BEGROTING_2027.totalFull).toBe(t.full);
   });
@@ -21,7 +21,7 @@ describe("Begroting 2027 concept", () => {
   const client = (data: unknown) => ({ rpc: async () => ({ data, error: null }) });
   it("beheerder krijgt de snapshot", async () => {
     const s = await begroting2027ForCaller(client(true), "u1");
-    expect(s.totalFull).toBe(413500);
+    expect(s.totalFull).toBe(421000);
     expect(s).not.toHaveProperty("totalHalf");
     expect(JSON.stringify(s)).not.toMatch(/50% van de verhoging|383\.?750|28\.?650|half/i);
   });
@@ -33,15 +33,15 @@ describe("Begroting 2027 concept", () => {
 
 import { UITGAVEN_2027, conceptTotals, RESERVE_2027, PERSONEELSKOSTEN_2027 } from "@/lib/begroting2027Concept.server";
 describe("Uitgavenraming 2027", () => {
-  const t = conceptTotals(UITGAVEN_2027, 413500);
+  const t = conceptTotals(UITGAVEN_2027, 407500);
   it("groepstotalen kloppen", () => {
     expect(Object.fromEntries(t.perCategory.map((c) => [c.name, c.total]))).toEqual({
       "Algemene kosten": 54400, "Dagelijks bestuur": 182000, Advieskosten: 148500, Donaties: 6000, "Onvoorziene uitgaven": 1600,
     });
   });
-  it("totaal 392.500 en planresultaat +21.000 (volledige staffel)", () => {
+  it("totaal 392.500 en planresultaat +15.000 (volledige staffel)", () => {
     expect(t.expenses).toBe(392500);
-    expect(t.resultFull).toBe(21000);
+    expect(t.resultFull).toBe(15000);
   });
   it("goedgekeurde posten: secretariaat 15.000, onderzoek 20.000, juridisch 100.000, ondersteunend medewerker 45.000, marketing/merchandise 25.000, kantoor 9.000, Voorzitter 107.000, onvoorzien 1.600", () => {
     const line = (n: string) => UITGAVEN_2027.flatMap((c) => c.lines).find((l) => l.name === n)?.budgeted;
@@ -62,18 +62,18 @@ describe("Uitgavenraming 2027", () => {
     expect(line("Ondersteuning")).toBe(10000);
     expect(line("Onkosten vergoedingen")).toBe(5000);
   });
-  it("reserve los van kosten: 115.000 voorlopig + 21.000 = 136.000; doel 130.000, geen kostenpost", () => {
+  it("reserve los van kosten: 115.000 voorlopig + 15.000 = 130.000; doel 130.000, geen kostenpost", () => {
     expect(RESERVE_2027.beginVoorlopig).toBe(true);
-    expect(RESERVE_2027.begin + t.resultFull).toBe(136000);
+    expect(RESERVE_2027.begin + t.resultFull).toBe(130000);
     expect(RESERVE_2027.eind).toBe(130000);
     expect(UITGAVEN_2027.flatMap((c) => c.lines).some((l) => /reserve/i.test(l.name))).toBe(false);
   });
-  it("snapshot levert uitgaven en contributie 413.500 alleen aan beheerder", async () => {
+  it("snapshot levert uitgaven en contributie 421.000 alleen aan beheerder", async () => {
     const s = await begroting2027ForCaller({ rpc: async () => ({ data: true, error: null }) }, "u1");
-    expect(conceptTotals(s.uitgaven, 413500).expenses).toBe(392500);
-    expect(s.reserve).toEqual({ begin: 115000, beginVoorlopig: true, toevoeging: 21000, eind: 130000 });
-    expect(s.inkomsten.find((l) => l.name === "Contributies")?.budgeted).toBe(413500);
-    expect(s.inkomsten.reduce((a, l) => a + l.budgeted, 0)).toBe(413500);
+    expect(conceptTotals(s.uitgaven, 421000).expenses).toBe(392500);
+    expect(s.reserve).toEqual({ begin: 115000, beginVoorlopig: true, toevoeging: 15000, eind: 130000 });
+    expect(s.inkomsten.find((l) => l.name === "Contributies")?.budgeted).toBe(407500);
+    expect(s.inkomsten.reduce((a, l) => a + l.budgeted, 0)).toBe(407500);
     await expect(begroting2027ForCaller({ rpc: async () => ({ data: false, error: null }) }, "u1")).rejects.toThrow();
   });
 });
@@ -101,22 +101,32 @@ describe("2027 onderbouwing", () => {
 import { VESTIGINGEN_AANSLUITING_2027 as VA, LEDENREGISTRATIE_2027 } from "../begroting2027Concept.server";
 const s0 = () => ({ ledenRegistratie: LEDENREGISTRATIE_2027 });
 describe("Aansluiting vestigingen snapshot", () => {
-  it("server-snapshot: 180 − 6 − 2 − 1 + 4 + 1 − 1 = 175", async () => {
+  it("server-snapshot: 179 − 2 + 4 = 181", async () => {
     const eind = VA.stappen.reduce<number>((t, s) => t + s.delta, VA.start.aantal);
-    expect(eind).toBe(175);
+    expect(eind).toBe(181);
     expect(s0().ledenRegistratie.geregistreerd - s0().ledenRegistratie.uitgesloten.length).toBe(123);
     const s = await begroting2027ForCaller({ rpc: async () => ({ data: true, error: null }) }, "u1");
-    expect(s.aansluiting.start.aantal).toBe(180);
-    expect(s.totalFull).toBe(413500);
+    expect(s.aansluiting.start.aantal).toBe(179);
+    expect(s.totalFull).toBe(421000);
     expect(s.groups.find((g) => g.id === 144)?.shops).toBe(2);
     expect(s.leden.filter((g) => g.id === 151)).toEqual([{ id: 151, name: "Grasscompany", shops: 4 }]);
-    expect(s.leden.reduce((n, g) => n + g.shops, 0)).toBe(175);
+    expect(s.leden.reduce((n, g) => n + g.shops, 0)).toBe(181);
     expect(s.groups.some((g) => g.id === 150 || g.id === 32)).toBe(false);
     expect(JSON.stringify(s.ledenRegistratie)).not.toContain("Scolo");
     expect(s.ledenRegistratie.geregistreerd).toBe(125);
-    expect(s.ledenRegistratie.uitgesloten.map((u) => u.id)).toEqual([125, 51]);
+    expect(s.ledenRegistratie.uitgesloten.map((u) => u.id)).toEqual([125, 92]);
     expect(s.leden.some((g) => g.id === 140)).toBe(false);
     expect(JSON.stringify(s.ledenRegistratie)).not.toContain("Tyson");
     expect(s.controlepunten.join(" ")).not.toContain("Tyson");
   });
+});
+
+import { RAMINGSLEDEN_2027 } from "../begroting2027Concept.server";
+it("behoudt afzonderlijke lidmaatschappen en geverifieerde groepen", () => {
+ const shops = (id: number) => RAMINGSLEDEN_2027.find(m => m.id === id)?.shops;
+ expect([66,51,88,32].map(shops)).toEqual([5,1,1,1]);
+ expect([7,9,17,50,86,149,10001].map(shops)).toEqual([2,5,3,2,2,2,3]);
+ expect(RAMINGSLEDEN_2027.find(m => m.id === 10001)?.name).toBe("Program");
+ expect(new Set(RAMINGSLEDEN_2027.map(m=>m.id)).size).toBe(123);
+ expect(RAMINGSLEDEN_2027.some(m=>m.id===92 || m.id===125)).toBe(false);
 });
