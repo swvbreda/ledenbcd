@@ -1,5 +1,11 @@
 # Roadmap
 
+## Bestuursleden directe inlognaamkoppeling — 30 november
+- [x] Bestuursregister/contactbron/accountconflicten gecontroleerd; Bernard/Dorine/Stef geblokkeerd zonder verliesvrije algemene conversie. Joachim ongewijzigd, Simone overgeslagen.
+- [x] Server-geautoriseerde kaart en conflictveilige koppeling voor Huub/Tim; 19 SQL-asserties + 3 expliciete weigeringen, 9 login- en 6 schermtests geslaagd. 0099/0100 toegepast, geen account- of aliasmutaties.
+- [ ] Publicatie aanvragen na commit en actuele bouwcontrole.
+- [ ] Ingelogde beheerder klikt veilige koppelingen; echte wachtwoord/MFA-login niet als agent testen.
+
 ## Lokale woordvoerders — redirectreparatie 30 november (niet publiceren)
 - [x] Bronfetch redirect error → manual + 3xx-weigering; auth/toegang ongewijzigd, tests geslaagd.
 - [ ] Ingelogde productiecontrole na publicatie door gebruiker.

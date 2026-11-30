@@ -138,3 +138,32 @@ export const linkAliasDirect = createServerFn({ method: "POST" })
     if (error) return { ok: false, message: error.message?.includes("no_account") ? "De aangewezen persoon heeft (nog) geen eenduidig actief account." : reason(error) };
     return { ok: true, message: r === "already_active" ? "Was al gekoppeld." : "Direct gekoppeld." };
   });
+
+export type BoardAliasStatus = {
+  board_id: string; person_label: string; person_email: string;
+  alias_email: string | null; status: "ready" | "active" | "blocked" | "unchanged" | "skipped";
+  blocker: string | null;
+};
+
+export const listBoardAliasDesignations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<BoardAliasStatus[]> => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || isAdmin !== true) throw new Error("Niet toegestaan.");
+    const { rpc } = await admin();
+    const { data, error } = await rpc("login_alias_board_status", {});
+    if (error) throw new Error("Bestuurskoppelingen konden niet worden geladen.");
+    return (data ?? []) as BoardAliasStatus[];
+  });
+
+export const linkBoardAliasDirect = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => z.object({ boardId: z.string().uuid() }).strict().parse(v))
+  .handler(async ({ context, data }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || isAdmin !== true) throw new Error("Niet toegestaan.");
+    const { rpc } = await admin();
+    const { data: result, error } = await rpc("login_alias_board_link", { _actor: context.userId, _board_id: data.boardId });
+    if (error) return { ok: false, message: "Niet gekoppeld. Controleer de actuele blokkade bij dit bestuurslid." };
+    return { ok: true, message: result === "already_active" ? "Was al gekoppeld." : "Direct gekoppeld." };
+  });

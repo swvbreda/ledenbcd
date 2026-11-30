@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import LoginAliasesCard from "@/components/account/LoginAliasesCard";
 import AliasDesignationsCard from "@/components/account/AliasDesignationsCard";
+import BoardAliasDesignationsCard from "@/components/account/BoardAliasDesignationsCard";
 import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -889,6 +890,7 @@ const AccountBeheerPage = () => {
         </DialogContent>
       </Dialog>
       {isAdmin && <div className="mt-6"><AliasDesignationsCard /></div>}
+      {isAdmin && user && <div className="mt-6"><BoardAliasDesignationsCard userId={user.id} /></div>}
       {isAdmin && <div className="mt-6"><LoginAliasesCard mode="admin" userId={user?.id} /></div>}
     </div>
   );

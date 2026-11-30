@@ -7590,6 +7590,21 @@ export type Database = {
         Args: { _actor: string; _alias_id: string; _note: string }
         Returns: boolean
       }
+      login_alias_board_link: {
+        Args: { _actor: string; _board_id: string }
+        Returns: string
+      }
+      login_alias_board_status: {
+        Args: never
+        Returns: {
+          alias_email: string
+          blocker: string
+          board_id: string
+          person_email: string
+          person_label: string
+          status: string
+        }[]
+      }
       login_alias_designation_status: {
         Args: never
         Returns: {

@@ -694,6 +694,20 @@
       "when": 1796068366188,
       "tag": "0098_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1796069725446,
+      "tag": "0099_board_direct_login_aliases",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1796069788212,
+      "tag": "0100_board_alias_null_membership_guard",
+      "breakpoints": true
     }
   ]
 }
