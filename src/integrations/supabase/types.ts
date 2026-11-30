@@ -241,6 +241,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          document_path: string | null
           end_time: string | null
           event_date: string
           event_type: string
@@ -268,6 +269,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          document_path?: string | null
           end_time?: string | null
           event_date: string
           event_type?: string
@@ -295,6 +297,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          document_path?: string | null
           end_time?: string | null
           event_date?: string
           event_type?: string
