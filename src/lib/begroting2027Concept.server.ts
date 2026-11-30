@@ -235,7 +235,8 @@ export const PERSONEELSKOSTEN_2027 = {
 export const UITGAVEN_2027: ConceptCategory[] = [
   { name: "Algemene kosten", lines: [
     { name: "Administratiekosten / accountantskosten", budgeted: 5500, actual2026: 4747.30, basis: "Accountant, boekhouding en jaarwerk, plus het administratieve deel van de gezamenlijke (AI-)software. Geen salarisadministratie of arbo." },
-    { name: "Kantoorkosten", budgeted: 9000, actual2026: 3694.51, basis: "Kantoorhuur € 6.000 + kantoorartikelen/kantoorsoftware € 3.000, waaronder de notulensoftware (één keer, alleen hier). Geen waarborgsom, algemene ICT of zaalhuur. Huur: € 484 per maand incl. btw, vanaf 1 september 2027 minimaal 2% hoger (minimaal € 5.846,72 per jaar)." },
+    { name: "Kantoorhuur", budgeted: 6000, actual2026: null, basis: "Huur kantoor inclusief btw: € 484 per maand. Vanaf september 2027 minimaal 2% indexatie: minimaal € 5.846,72 per jaar. Begroot € 6.000; definitieve indexatie nog te bevestigen. Exclusief waarborgsom en externe vergaderzalen." },
+    { name: "Overige kantoorkosten", budgeted: 3000, actual2026: null, basis: "Kantoorartikelen en kantoorsoftware, inclusief notulensoftware. Jaarbudget € 3.000 (€ 250 per maand). Exclusief kantoorhuur, algemene ICT en zaalhuur. Dit is een raming; de kosten van 2026 zijn nog niet afzonderlijk uitgesplitst." },
     { name: "Vergaderkosten", budgeted: 25500, actual2026: 22800.81, basis: "Externe zaalhuur, catering en bijeenkomsten, plus het deel AI-software voor vergadervoorbereiding. Geen vaste kantoorhuur, waarborgsom of notulensoftware." },
     { name: "ICT / Hosting / Domein / Mail", budgeted: 7000, actual2026: 5864, basis: "Algemene hosting, mail, domeinen en algemene ICT. Gezamenlijke software (zoals Lovable en OpenAI) is per doel over posten verdeeld; elk deel één keer, samen nooit meer dan het brontotaal." },
     { name: "Bankkosten", budgeted: 400, actual2026: 324.88, basis: "Afgerond op de huidige kosten." },

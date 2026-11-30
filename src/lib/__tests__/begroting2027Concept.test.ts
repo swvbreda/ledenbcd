@@ -50,7 +50,9 @@ describe("Uitgavenraming 2027", () => {
     expect(line("Juridische kosten / bestuurlijk advies")).toBe(100000);
     expect(line("Personeelskosten – Ondersteunend medewerker")).toBe(45000);
     expect(line("Communicatie / marketing / merchandise")).toBe(25000);
-    expect(line("Kantoorkosten")).toBe(9000);
+    expect(line("Kantoorhuur")).toBe(6000);
+    expect(line("Overige kantoorkosten")).toBe(3000);
+    expect(line("Kantoorkosten")).toBeUndefined();
     expect(line("Jaarlijkse onvoorziene uitgaven")).toBe(1600);
     expect(line("Personeelskosten – Voorzitter")).toBe(107000);
     expect(PERSONEELSKOSTEN_2027.voorzitter.loon).toBe(102000);
