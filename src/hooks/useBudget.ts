@@ -1,3 +1,4 @@
+import { paymentExclusionPatch } from "@/lib/paymentExclusion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isExcludedDossier } from "@/lib/budgetExclusions";
@@ -577,11 +578,13 @@ export function useBudgetMutations(year: number) {
       informer_id,
       line_item_id,
       dossier,
+      exclusionReason,
     }: {
       doc_type: string;
       informer_id: string;
       line_item_id?: string | null;
       dossier?: string | null;
+      exclusionReason?: string;
     }) => {
       const client = supabase as any;
       const { data: existing, error: readError } = await client
@@ -605,6 +608,8 @@ export function useBudgetMutations(year: number) {
         payload.excluded = existing.excluded ?? false;
         payload.created_by = existing.created_by ?? null;
       }
+
+      Object.assign(payload, paymentExclusionPatch(informer_id, exclusionReason, existing?.note));
 
       const { data, error } = await client
         .from("ledger_entry_overrides")

@@ -6,7 +6,7 @@ import { CurrencyCell } from "@/components/budget/CurrencyAmount";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import DossierSplitEditor from "@/components/budget/DossierSplitEditor";
-import { classifyRowId, entryKeyFromRowId } from "@/lib/ledgerRowId";
+import { classifyRowId, entryKeyFromRowId, parseLedgerEntryKey } from "@/lib/ledgerRowId";
 import { ledgerSaveTransition } from "@/lib/expenseEditState";
 
 interface MemberOption { id: number; naam: string }
@@ -29,6 +29,7 @@ interface Props {
     informer_id: string;
     line_item_id?: string | null;
     dossier?: string | null;
+    exclusionReason?: string;
   }) => Promise<unknown>;
   onLinkPayment?: (input: { member_id: number; amount: number; paid_at: string | null }) => void;
   categories?: BudgetCategory[];
@@ -61,6 +62,8 @@ export default function ExpenseDialog({
   const [editLineItemId, setEditLineItemId] = useState<string>("");
   const [editDossier, setEditDossier] = useState<string>("");
   const [editMemberId, setEditMemberId] = useState<string>("");
+  const [excludePayment, setExcludePayment] = useState(false);
+  const [exclusionReason, setExclusionReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -97,6 +100,8 @@ export default function ExpenseDialog({
     setEditDossier(e.dossier || "");
     setEditMemberId("");
     setSaveError(null);
+    setExcludePayment(false);
+    setExclusionReason("");
     const cat = (categories || []).find((c) => c.line_items.some((li) => li.id === e.line_item_id));
     setEditCategoryId(cat?.id || "");
   };
@@ -104,6 +109,8 @@ export default function ExpenseDialog({
   // Sluit de bewerkmodus altijd (intern gebruik, ook direct na een geslaagde opslag).
   const resetEditState = () => {
     setEditingId(null);
+    setExcludePayment(false);
+    setExclusionReason("");
     setEditCategoryId("");
     setEditLineItemId("");
     setEditDossier("");
@@ -129,6 +136,10 @@ export default function ExpenseDialog({
         setSaveError("Deze boeking kan hier niet worden verplaatst.");
         return;
       }
+      if (excludePayment && !exclusionReason.trim()) {
+        setSaveError("Vul de reden in waarom deze betaling niet nogmaals als kosten meetelt.");
+        return;
+      }
       setSaving(true);
       setSaveError(null);
       try {
@@ -137,6 +148,7 @@ export default function ExpenseDialog({
           informer_id: target.ref.informer_id,
           ...(lineItemChanged ? { line_item_id: editLineItemId } : {}),
           dossier: dossierValue,
+          ...(excludePayment ? { exclusionReason: exclusionReason.trim() } : {}),
         });
         const t = ledgerSaveTransition({ ok: true });
         setSaving(false);
@@ -468,6 +480,18 @@ export default function ExpenseDialog({
                                   </Button>
                                 </div>
                               </div>
+                              {classifyRowId(e.id).kind === "ledger" && parseLedgerEntryKey(entryKeyFromRowId(e.id) || "")?.informer_id.startsWith("bankbook:") && (
+                                <div className="mt-3 space-y-2 text-xs">
+                                  <label className="flex items-center gap-2">
+                                    <input type="checkbox" checked={excludePayment} disabled={saving} onChange={(event) => setExcludePayment(event.target.checked)} />
+                                    Betaling niet nogmaals als kosten meetellen
+                                  </label>
+                                  {excludePayment && <label className="block">Reden
+                                    <input className="mt-1 w-full rounded border p-2" value={exclusionReason} disabled={saving} onChange={(event) => setExclusionReason(event.target.value)} />
+                                  </label>}
+                                  {excludePayment && <p>De registratie blijft bewaard. Alleen de telling in de realisatie wordt aangepast.</p>}
+                                </div>
+                              )}
                               {saveError && (
                                 <p className="mt-2 text-[11px] text-destructive">{saveError}</p>
                               )}
