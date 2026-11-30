@@ -113,7 +113,11 @@ const RegisterGemeenteDetailPage = () => {
       });
     }
 
-    const vertegenwoordigd = bevestigdeShops.length + zonderKoppeling.length;
+    // Representation counts corrected member/lead locations, not register links.
+    // A stale or additional register link must not create a represented shop.
+    const vertegenwoordigd = members.reduce((total, m) => total + (m.locaties ?? []).filter(
+      (l) => isRealLocation(l) && getLocationGemeente(l, m.plaats) === decoded,
+    ).length, 0);
     const pct = actief.length > 0 ? Math.round((vertegenwoordigd / actief.length) * 100) : 0;
 
     return {
