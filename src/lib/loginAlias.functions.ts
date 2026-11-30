@@ -1,0 +1,96 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { aliasPasswordSignIn, adminDeps, loginAliasesEnabled } from "./loginAlias.server";
+import type { AliasSignInResult } from "./loginAlias";
+
+const signInInput = z.object({ email: z.string().max(254), password: z.string().max(200) });
+
+/** Public: never reveals whether an account exists; never logs email or password. */
+export const signInWithLoginAlias = createServerFn({ method: "POST" })
+  .inputValidator((v: unknown) => signInInput.parse(v))
+  .handler(async ({ data }): Promise<AliasSignInResult> => {
+    if (!loginAliasesEnabled()) return { alias: false };
+    const { getRequestIP } = await import("@tanstack/react-start/server");
+    let clientKey = "-";
+    try { clientKey = getRequestIP({ xForwardedFor: true }) ?? "-"; } catch { /* keep default */ }
+    try { return await aliasPasswordSignIn(await adminDeps(), data.email, data.password, clientKey); }
+    catch { return { alias: true, ok: false }; }
+  });
+
+type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message?: string } | null }>;
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return { supabaseAdmin, rpc: supabaseAdmin.rpc.bind(supabaseAdmin) as unknown as Rpc };
+}
+const reason = (e: { message?: string } | null) =>
+  e?.message?.includes("conflict") ? "Dit adres is al in gebruik of wacht op beoordeling door het bestuur."
+  : e?.message?.includes("rate_limited") ? "Te veel aanvragen. Probeer het later opnieuw."
+  : "Deze aanvraag is niet toegestaan.";
+
+async function mailCode(to: string, code: string) {
+  const url = process.env["SUPABASE_URL"], key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!url || !key) throw new Error("mail unavailable");
+  const r = await fetch(`${url}/functions/v1/send-transactional-email`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ templateName: "login-alias-verification", recipientEmail: to, idempotencyKey: `alias-${to}-${Date.now()}`, templateData: { code } }),
+  });
+  if (!r.ok) throw new Error("mail failed");
+}
+
+const statusInput = z.object({ enabled: z.boolean().optional() }).optional();
+export const listLoginAliases = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => statusInput.parse(v))
+  .handler(async ({ context }) => {
+    if (!loginAliasesEnabled()) return { enabled: false as const, aliases: [] };
+    // Caller-token read: RLS returns own rows, or all rows for admins.
+    const { data, error } = await (context.supabase.from as unknown as (t: string) => { select(c: string): { order(c: string, o: object): Promise<{ data: unknown; error: unknown }> } })("login_email_aliases")
+      .select("id,user_id,email,kind,status,verified_at,approved_at,revoked_at,created_at").order("created_at", { ascending: false });
+    if (error) return { enabled: true as const, aliases: [], error: "Inlogadressen konden niet worden geladen." };
+    return { enabled: true as const, self: context.userId, aliases: (data ?? []) as Array<{ id: string; user_id: string; email: string; kind: string; status: string; verified_at: string | null; approved_at: string | null; revoked_at: string | null; created_at: string }> };
+  });
+
+const requestInput = z.object({ email: z.string().email().max(254), kind: z.enum(["personal", "shared_department"]), forUserId: z.string().uuid().optional() });
+export const requestLoginAlias = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => requestInput.parse(v))
+  .handler(async ({ context, data }) => {
+    if (!loginAliasesEnabled()) return { ok: false, message: "Extra inlogadressen zijn nog niet geactiveerd." };
+    const { rpc } = await admin();
+    const email = data.email.trim().toLowerCase();
+    const { data: rows, error } = data.forUserId
+      ? await rpc("login_alias_admin_request", { _actor: context.userId, _user_id: data.forUserId, _email: email, _kind: data.kind })
+      : await rpc("login_alias_request", { _user_id: context.userId, _email: email, _kind: data.kind });
+    if (error) return { ok: false, message: reason(error) };
+    const row = (Array.isArray(rows) ? rows[0] : rows) as { alias_id: string; code: string } | undefined;
+    if (!row) return { ok: false, message: reason(null) };
+    try { await mailCode(email, row.code); } catch { return { ok: false, message: "De controlecode kon niet worden verstuurd. Probeer het later opnieuw." }; }
+    return { ok: true, message: "We hebben een controlecode naar dit adres gestuurd." };
+  });
+
+const verifyInput = z.object({ aliasId: z.string().uuid(), code: z.string().regex(/^\d{6}$/) });
+export const verifyLoginAlias = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => verifyInput.parse(v))
+  .handler(async ({ context, data }) => {
+    if (!loginAliasesEnabled()) return { ok: false };
+    const { rpc } = await admin();
+    const { data: ok, error } = await rpc("login_alias_verify", { _user_id: context.userId, _alias_id: data.aliasId, _code: data.code });
+    return { ok: !error && ok === true };
+  });
+
+const decideInput = z.object({ aliasId: z.string().uuid(), action: z.enum(["approve", "revoke"]), note: z.string().max(500).optional() });
+export const decideLoginAlias = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => decideInput.parse(v))
+  .handler(async ({ context, data }) => {
+    if (!loginAliasesEnabled()) return { ok: false, message: "Niet geactiveerd." };
+    const { rpc } = await admin();
+    const { data: ok, error } = data.action === "approve"
+      ? await rpc("login_alias_approve", { _actor: context.userId, _alias_id: data.aliasId, _note: data.note ?? "" })
+      : await rpc("login_alias_revoke", { _actor: context.userId, _alias_id: data.aliasId });
+    if (error || ok !== true) return { ok: false, message: reason(error) };
+    return { ok: true, message: data.action === "approve" ? "Inlogadres goedgekeurd." : "Inlogadres ingetrokken." };
+  });

@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { signInWithLoginAlias } from "@/lib/loginAlias.functions";
+import { signInWithEmailPassword } from "@/lib/loginAlias";
+import { passwordSignInDeps } from "@/lib/passwordSignIn";
 
 const BiometryType = {
   NONE: 0,
@@ -38,6 +42,7 @@ interface BiometricState {
  * On web, everything is a no-op.
  */
 export function useBiometricAuth() {
+  const aliasSignIn = useServerFn(signInWithLoginAlias);
   const isNative = Capacitor.isNativePlatform();
 
   const [state, setState] = useState<BiometricState>({
@@ -132,15 +137,13 @@ export function useBiometricAuth() {
       }
 
       // Sign in with Supabase
-      const { error } = await supabase.auth.signInWithPassword({
-        email: credentials.username,
-        password: credentials.password,
-      });
+      const result = await signInWithEmailPassword(passwordSignInDeps(aliasSignIn), credentials.username, credentials.password);
+      const error = result.error ? { message: result.error } : null;
 
       setLoading(false);
       if (error) {
         // If password changed, clear stored credentials
-        if (error.message === "Invalid login credentials") {
+        if (result.invalidCredentials) {
           await deleteCredentials();
           return { success: false, error: "Opgeslagen wachtwoord is niet meer geldig. Log opnieuw in met je wachtwoord." };
         }
@@ -155,7 +158,7 @@ export function useBiometricAuth() {
       }
       return { success: false, error: "Biometrische verificatie mislukt" };
     }
-  }, [isNative, state.biometryLabel]);
+  }, [isNative, state.biometryLabel, aliasSignIn]);
 
   /**
    * Remove stored credentials (e.g. on logout).

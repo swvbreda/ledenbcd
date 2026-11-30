@@ -32,6 +32,7 @@ import ExternToestemmingBeheer from "@/components/ExternToestemmingBeheer";
 import { ContributiePaymentCard } from "@/components/ContributiePaymentCard";
 import type { Member } from "@/data/types";
 import { Capacitor } from "@capacitor/core";
+import LoginAliasesCard from "@/components/account/LoginAliasesCard";
 import MediaUpload from "@/components/members/MediaUpload";
 import { useContactPhotos, contactSlug } from "@/hooks/useMemberMedia";
 import { useServerFn } from "@tanstack/react-start";
@@ -668,7 +669,7 @@ async function sendContactChangeConfirmation(
 
 // ── Profile Card ──
 export function ProfileCard({ linkedMember }: { linkedMember?: Member }) {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isBoard } = useAuth();
   const removeContacts = useServerFn(removeMemberContacts);
   const [editingProfile, setEditingProfile] = useState(false);
   const [editName, setEditName] = useState("");
@@ -967,7 +968,7 @@ export function ProfileCard({ linkedMember }: { linkedMember?: Member }) {
 
 // ── Main Page ──
 export default function MijnAccountPage() {
-  const { user, isAdmin, linkedMemberId } = useAuth();
+  const { user, isAdmin, isBoard, linkedMemberId } = useAuth();
   const { allMembersAndLeads } = useMembersData();
   const { members: allMembers } = useMergedMembers(allMembersAndLeads);
   const [editingMember, setEditingMember] = useState(false);
@@ -1065,6 +1066,7 @@ export default function MijnAccountPage() {
 
           <BiometricSection />
           <PasskeySection />
+          {(isAdmin || isBoard) && <LoginAliasesCard mode="self" userId={user?.id} />}
           <NotificationSection />
           <PasswordSection />
         </>

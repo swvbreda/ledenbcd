@@ -159,3 +159,7 @@
 - [ ] Activeren 15 acties via UI (gebruiker)
 
 - [x] 2027 concept: salaris-/huuronderbouwing en werkgeverswaarschuwing
+
+## Extra inlogadressen (30 november, niet publiceren)
+- [x] Code + niet-automatische rollout `supabase/rollout/login_aliases/`, lokale isolatietests
+- [ ] Wacht op besluit: login-code apart publiceren, daarna 01_schema.sql en 10_joachim toepassen, `LOGIN_ALIASES_ENABLED=true`, edge functions `member-signup` en `send-transactional-email` deployen, oud account 86ba… blokkeren

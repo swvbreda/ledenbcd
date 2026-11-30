@@ -1,3 +1,4 @@
+import { useServerFn } from "@tanstack/react-start";
 import { useState, useEffect } from "react";
 import { Navigate } from "@/lib/router-compat";
 import { consumePostLoginPath } from "@/lib/postLoginPath";
@@ -11,11 +12,15 @@ import bcdLogo from "@/assets/bcd-logo.png";
 import { captureRedirectFromQuery, hasPendingRedirect, maybeRedirectAfterLogin } from "@/lib/ssoRedirect";
 import { memberPasswordlessEnabled } from "@/lib/memberAccessFlag";
 import { requestMemberLoginLink } from "@/lib/memberLogin.functions";
+import { signInWithLoginAlias } from "@/lib/loginAlias.functions";
+import { signInWithEmailPassword } from "@/lib/loginAlias";
+import { passwordSignInDeps } from "@/lib/passwordSignIn";
 import { Button } from "@/components/ui/button";
 
 const LoginPage = () => {
   const { authError, retryAuth, user, loading: authLoading, isExtern, isAdmin, linkedMemberId, mfaStatus } = useAuth();
   const biometric = useBiometricAuth();
+  const aliasSignIn = useServerFn(signInWithLoginAlias);
   const passkeys = usePasskeys();
   const [email, setEmail] = useState("");
   const [rememberMe, setRememberMe] = useState(() => {
@@ -103,11 +108,9 @@ const LoginPage = () => {
     try { localStorage.setItem("remember_me", String(biometric.isNative || rememberMe)); } catch {}
     const cleanEmail = email.trim().toLowerCase();
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-      if (error) {
-        setError(error.message === "Invalid login credentials"
-          ? "Ongeldig e-mailadres of wachtwoord. Tik op het oogje om te controleren wat je hebt ingetypt."
-          : error.message);
+      const result = await signInWithEmailPassword(passwordSignInDeps(aliasSignIn), cleanEmail, password);
+      if (result.error) {
+        setError(result.error);
         return;
       }
       // Login succeeded — offer biometric save if available and not yet stored

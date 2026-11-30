@@ -22,9 +22,11 @@ import { template as loginReminder } from './login-reminder.tsx'
 import { template as externInvite } from './extern-invite.tsx'
 import { template as contactDetailsChanged } from './contact-details-changed.tsx'
 import { template as membershipReconfirmation } from './membership-reconfirmation.tsx'
+import { template as loginAliasVerification } from './login-alias-verification.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'membership-reconfirmation': membershipReconfirmation,
+  'login-alias-verification': loginAliasVerification,
   'member-welcome': memberWelcome,
   'member-welcome-steps': memberWelcomeSteps,
   'membership-request': membershipRequest,

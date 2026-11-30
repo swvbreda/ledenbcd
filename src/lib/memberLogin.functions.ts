@@ -11,6 +11,9 @@ export const requestMemberLoginLink = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     if (import.meta.env.VITE_MEMBER_PASSWORDLESS_ENABLED !== "true" || process.env["MEMBER_PASSWORDLESS_SERVER_ENABLED"] !== "true") return { accepted: false };
     const email = data.email.trim().toLowerCase();
+    // A login alias (e.g. a shared department mailbox) never unlocks an account by mail link.
+    const { loginAliasesEnabled, adminDeps } = await import("./loginAlias.server");
+    if (loginAliasesEnabled() && await (await adminDeps()).isAlias(email)) return generic;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: allowed, error: lookupError } = await supabaseAdmin
       .from("member_allowed_emails").select("member_id").eq("email", email).limit(2);
