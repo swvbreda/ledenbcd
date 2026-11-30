@@ -680,6 +680,13 @@
       "when": 1796058775200,
       "tag": "0096_archive_member_static_sql",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1796064108232,
+      "tag": "0097_login_email_aliases",
+      "breakpoints": true
     }
   ]
 }

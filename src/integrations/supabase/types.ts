@@ -2712,6 +2712,42 @@ export type Database = {
         }
         Relationships: []
       }
+      identity_consolidations: {
+        Row: {
+          applied_at: string
+          canonical_user_id: string
+          decision_key: string
+          decision_note: string
+          id: string
+          retired_user_id: string
+          rolled_back_at: string | null
+          snapshot: Json
+          status: string
+        }
+        Insert: {
+          applied_at?: string
+          canonical_user_id: string
+          decision_key: string
+          decision_note: string
+          id?: string
+          retired_user_id: string
+          rolled_back_at?: string | null
+          snapshot: Json
+          status?: string
+        }
+        Update: {
+          applied_at?: string
+          canonical_user_id?: string
+          decision_key?: string
+          decision_note?: string
+          id?: string
+          retired_user_id?: string
+          rolled_back_at?: string | null
+          snapshot?: Json
+          status?: string
+        }
+        Relationships: []
+      }
       informer_bank_balances: {
         Row: {
           account_id: string
@@ -3729,6 +3765,132 @@ export type Database = {
           id?: string
           op?: string
           reden?: string | null
+        }
+        Relationships: []
+      }
+      login_alias_attempts: {
+        Row: {
+          at: string
+          key: string
+        }
+        Insert: {
+          at?: string
+          key: string
+        }
+        Update: {
+          at?: string
+          key?: string
+        }
+        Relationships: []
+      }
+      login_alias_events: {
+        Row: {
+          actor: string | null
+          alias_id: string | null
+          at: string
+          detail: Json
+          event: string
+          id: number
+          user_id: string | null
+        }
+        Insert: {
+          actor?: string | null
+          alias_id?: string | null
+          at?: string
+          detail?: Json
+          event: string
+          id?: number
+          user_id?: string | null
+        }
+        Update: {
+          actor?: string | null
+          alias_id?: string | null
+          at?: string
+          detail?: Json
+          event?: string
+          id?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      login_alias_settings: {
+        Row: {
+          enabled: boolean
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      login_email_aliases: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          code_attempts: number
+          code_expires_at: string | null
+          code_hash: string | null
+          created_at: string
+          created_by: string | null
+          decision_note: string | null
+          email: string
+          id: string
+          kind: string
+          revoked_at: string | null
+          revoked_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          verification_method: string | null
+          verified_at: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          code_attempts?: number
+          code_expires_at?: string | null
+          code_hash?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision_note?: string | null
+          email: string
+          id?: string
+          kind: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          verification_method?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          code_attempts?: number
+          code_expires_at?: string | null
+          code_hash?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision_note?: string | null
+          email?: string
+          id?: string
+          kind?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          verification_method?: string | null
+          verified_at?: string | null
         }
         Relationships: []
       }
@@ -7387,6 +7549,49 @@ export type Database = {
           user_id: string
         }[]
       }
+      login_alias_admin_request: {
+        Args: {
+          _actor: string
+          _email: string
+          _kind: string
+          _user_id: string
+        }
+        Returns: {
+          alias_id: string
+          code: string
+        }[]
+      }
+      login_alias_approve: {
+        Args: { _actor: string; _alias_id: string; _note: string }
+        Returns: boolean
+      }
+      login_alias_rate_ok: {
+        Args: { _key: string; _max: number; _window: string }
+        Returns: boolean
+      }
+      login_alias_request: {
+        Args: { _email: string; _kind: string; _user_id: string }
+        Returns: {
+          alias_id: string
+          code: string
+        }[]
+      }
+      login_alias_resolve: {
+        Args: { _client_key: string; _email: string }
+        Returns: {
+          is_alias: boolean
+          user_id: string
+        }[]
+      }
+      login_alias_revoke: {
+        Args: { _actor: string; _alias_id: string }
+        Returns: boolean
+      }
+      login_alias_verify: {
+        Args: { _alias_id: string; _code: string; _user_id: string }
+        Returns: boolean
+      }
+      login_aliases_on: { Args: never; Returns: boolean }
       mark_task_notifications_read: {
         Args: { _ids: string[] }
         Returns: number
