@@ -113,7 +113,7 @@ export default function Begroting2027Tab() {
               <tbody>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote uitgaven</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.expenses} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote contributie</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Banksaldo 31 december 2026</td><td className="px-3 py-1.5 text-right text-muted-foreground">Nog vast te stellen</td></tr>
+                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Verwacht beginsaldo 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Beginreserve (voorlopig)</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.reserve.begin} /></td></tr>
               </tbody>
             </table>

@@ -304,6 +304,7 @@ export type Begroting2027Snapshot = {
   aansluiting: { start: { label: string; aantal: number }; stappen: { label: string; delta: number }[]; tussenstappen: { naStap: number; label: string }[]; kerngegevensNoot: string };
   controlepunten: string[];
   werkgeverWaarschuwing: string;
+  verwachtBeginsaldo2027: number;
   reserve: { begin: number; beginVoorlopig: boolean; toevoeging: number; eind: number };
 };
 
@@ -325,6 +326,8 @@ export async function begroting2027ForCaller(client: RoleClient, userId: string)
     aansluiting: JSON.parse(JSON.stringify(VESTIGINGEN_AANSLUITING_2027)),
     controlepunten: [...CONTROLEPUNTEN],
     werkgeverWaarschuwing: WERKGEVER_WAARSCHUWING,
+    // Voorzichtige kasraming per 30-11-2026; geen boeking of wijziging van de begroting 2026.
+    verwachtBeginsaldo2027: 120000,
     reserve: { ...RESERVE_2027 },
     uitgaven: UITGAVEN_2027.map((c) => ({ name: c.name, lines: c.lines.map((l) => ({ ...l })) })),
     inkomsten: [
