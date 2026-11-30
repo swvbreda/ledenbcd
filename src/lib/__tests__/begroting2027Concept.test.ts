@@ -66,14 +66,15 @@ describe("Uitgavenraming 2027", () => {
   });
   it("reserve los van kosten: 115.000 voorlopig + 28.500 = 143.500; doel 130.000, geen kostenpost", () => {
     expect(RESERVE_2027.beginVoorlopig).toBe(true);
-    expect(RESERVE_2027.begin + t.resultFull).toBe(143500);
+    expect(RESERVE_2027.begin + RESERVE_2027.toevoeging).toBe(RESERVE_2027.eind);
+    expect(t.resultFull - RESERVE_2027.toevoeging).toBe(13500);
     expect(RESERVE_2027.eind).toBe(130000);
     expect(UITGAVEN_2027.flatMap((c) => c.lines).some((l) => /reserve/i.test(l.name))).toBe(false);
   });
   it("snapshot levert uitgaven en contributie 421.000 alleen aan beheerder", async () => {
     const s = await begroting2027ForCaller({ rpc: async () => ({ data: true, error: null }) }, "u1");
     expect(conceptTotals(s.uitgaven, 421000).expenses).toBe(392500);
-    expect(s.reserve).toEqual({ begin: 115000, beginVoorlopig: true, toevoeging: 28500, eind: 130000 });
+    expect(s.reserve).toEqual({ begin: 115000, beginVoorlopig: true, toevoeging: 15000, eind: 130000 });
     expect(s.inkomsten.find((l) => l.name === "Contributies")?.budgeted).toBe(421000);
     expect(s.inkomsten.reduce((a, l) => a + l.budgeted, 0)).toBe(421000);
     await expect(begroting2027ForCaller({ rpc: async () => ({ data: false, error: null }) }, "u1")).rejects.toThrow();

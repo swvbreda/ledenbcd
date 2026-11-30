@@ -282,7 +282,7 @@ export const WERKGEVER_WAARSCHUWING_INTERN = "Loonbudget €102.000 (voorlopig, 
 export const WERKGEVER_WAARSCHUWING = "Personeelskosten zijn een voorlopige raming; de werkgeverskosten 2027 zijn nog niet definitief.";
 
 /** Reserve is een balansdoel (resultaatbestemming), géén kostenpost. Beginreserve is een voorlopige aanname, geen geverifieerde balans. */
-export const RESERVE_2027 = { begin: 115000, beginVoorlopig: true, toevoeging: 28500, eind: 130000 } as const;
+export const RESERVE_2027 = { begin: 115000, beginVoorlopig: true, toevoeging: 15000, eind: 130000 } as const;
 
 export function conceptTotals(cats: readonly ConceptCategory[], incomeFull: number) {
   const perCategory = cats.map((c) => ({ name: c.name, total: c.lines.reduce((s, l) => s + l.budgeted, 0) }));
