@@ -6969,7 +6969,16 @@ export type Database = {
         Args: { _member_id: number }
         Returns: number
       }
+      bcd_canonical_locations: {
+        Args: { _overlay: Json; base: Json; deleted: Json }
+        Returns: Json
+      }
       bcd_documenten_rate_hit: { Args: never; Returns: boolean }
+      bcd_loc_deleted: { Args: { d: Json; l: Json }; Returns: boolean }
+      bcd_loc_distance: { Args: { a: string; b: string }; Returns: number }
+      bcd_loc_name: { Args: { a: string; b: string }; Returns: boolean }
+      bcd_loc_norm: { Args: { t: string }; Returns: string }
+      bcd_loc_physical: { Args: { a: Json; b: Json }; Returns: boolean }
       board_minutes_adopt: {
         Args: { p_confirm: boolean; p_version: string }
         Returns: undefined
