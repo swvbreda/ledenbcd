@@ -162,4 +162,5 @@
 
 ## Extra inlogadressen (30 november, niet publiceren)
 - [x] Code + niet-automatische rollout `supabase/rollout/login_aliases/`, lokale isolatietests
-- [ ] Wacht op besluit: login-code apart publiceren, daarna 01_schema.sql en 10_joachim toepassen, `LOGIN_ALIASES_ENABLED=true`, edge functions `member-signup` en `send-transactional-email` deployen, oud account 86ba… blokkeren
+- [x] Uitrol uitgevoerd (zie hieronder)
+- [x] 30 nov: schema live (0097), schakelaar aan, edge functions gedeployd, app gepubliceerd, Joachim samengevoegd + oud account geblokkeerd
