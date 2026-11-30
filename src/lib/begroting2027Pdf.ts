@@ -58,13 +58,20 @@ export function createBegroting2027Pdf(b: Begroting2027Snapshot): Uint8Array {
   b.uitgaven.forEach(c=>row(c.name,c.lines.reduce((s,l)=>s+l.budgeted,0)));
   line();row('Totaal begrote uitgaven',expenses,true);
   heading('Middelenbalans');
-  row('Verwacht beginsaldo 2027',b.verwachtBeginsaldo2027);
-  row('Begrote inkomsten 2027',income);
-  line(); row('Totaal beschikbare middelen',b.verwachtBeginsaldo2027 + income,true);
-  row('Begrote uitgaven 2027',expenses);
-  line(); row('Verwacht eindsaldo 2027',closing,true);
-  row(`Reserve: €${b.reserve.begin.toLocaleString('nl-NL')} + €${b.reserve.toevoeging.toLocaleString('nl-NL')} groeiend onvoorzien`,b.reserve.eind);
-  row('Extra reserve',closing-b.reserve.eind);
+  text('Post',50,y,9,true);text('Besteding',350,y,9,true);text('Middelen',492,y,9,true);y+=20;
+  const balanceRow = (label: string, spending: number | null, resources: number | null, bold = false) => {
+    text(label,50,y,9,bold);
+    if (spending !== null) amount(spending,y,bold,325,425);
+    if (resources !== null) amount(resources,y,bold,452,545);
+    y+=18;
+  };
+  balanceRow('Verwacht banksaldo 31-12-2026',null,b.verwachtBeginsaldo2027);
+  b.inkomsten.forEach(l=>balanceRow(l.name,null,l.budgeted));
+  balanceRow('Begrote uitgaven',expenses,null);
+  balanceRow('Algemene reserve',b.reserve.begin,null);
+  balanceRow('Groeiende reservering onvoorzien',b.reserve.toevoeging,null);
+  balanceRow('Extra reserve',closing-b.reserve.eind,null);
+  line();balanceRow('Totaal',expenses+b.reserve.eind+(closing-b.reserve.eind),b.verwachtBeginsaldo2027+income,true);
   finish();
   start('Uitgavenbegroting');
   rowHeight = 17;

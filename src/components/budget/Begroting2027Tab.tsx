@@ -119,15 +119,25 @@ export default function Begroting2027Tab() {
 
         <div className="space-y-4">
           <Section title="Middelen balans">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm" aria-label="Middelenbalans 2027">
+              <thead><tr className="border-b"><th className="px-3 py-2 text-left">Post</th><th className="px-3 py-2 text-right">Besteding</th><th className="px-3 py-2 text-right">Middelen</th></tr></thead>
               <tbody>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Verwacht beginsaldo 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote inkomsten 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income + view.other} /></td></tr>
-                <tr className="border-b border-border/50 bg-muted/50 font-semibold"><td className="px-3 py-1.5">Totaal beschikbare middelen</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027 + view.income + view.other} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote uitgaven 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.expenses} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Verwacht eindsaldo 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027 + view.result} /></td></tr>
-                <tr><td className="px-3 py-1.5">Reserve: {eur(B.reserve.begin)} + {eur(B.reserve.toevoeging)} groeiend onvoorzien</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.reserve.eind} /></td></tr>
-                <tr className="border-t border-border/50"><td className="px-3 py-1.5">Extra reserve</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027 + view.result - B.reserve.eind} /></td></tr>
+                {[
+                  ['Verwacht banksaldo 31-12-2026', null, B.verwachtBeginsaldo2027],
+                  ['Begrote contributie', null, view.income],
+                  ...(view.other ? [['Overige inkomsten', null, view.other]] : []),
+                  ['Begrote uitgaven', view.expenses, null],
+                  ['Algemene reserve', B.reserve.begin, null],
+                  ['Groeiende reservering onvoorzien', B.reserve.toevoeging, null],
+                  ['Extra reserve', B.verwachtBeginsaldo2027 + view.result - B.reserve.eind, null],
+                ].map(([label, spending, resources]) => (
+                  <tr key={String(label)} className="border-b border-border/50">
+                    <td className="px-3 py-1.5">{label}</td>
+                    <td className="px-3 py-1.5 text-right whitespace-nowrap">{spending !== null && <CurrencyText value={Number(spending)} />}</td>
+                    <td className="px-3 py-1.5 text-right whitespace-nowrap">{resources !== null && <CurrencyText value={Number(resources)} />}</td>
+                  </tr>
+                ))}
+                <tr className="border-t-2 bg-muted/50 font-semibold"><td className="px-3 py-2">Totaal</td><td className="px-3 py-2 text-right whitespace-nowrap"><CurrencyText value={view.expenses + B.reserve.eind + (B.verwachtBeginsaldo2027 + view.result - B.reserve.eind)} /></td><td className="px-3 py-2 text-right whitespace-nowrap"><CurrencyText value={B.verwachtBeginsaldo2027 + view.income + view.other} /></td></tr>
               </tbody>
             </table>
           </Section>
