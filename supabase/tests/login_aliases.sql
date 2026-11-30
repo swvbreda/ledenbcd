@@ -6,6 +6,8 @@ CREATE FUNCTION pg_temp.raises(q text, m text) RETURNS void LANGUAGE plpgsql AS 
 \set A2 '''00000000-0000-0000-0000-0000000000a2'''
 \set C '''00000000-0000-0000-0000-0000000000c1'''
 
+SELECT pg_temp.ok((SELECT NOT is_alias FROM public.login_alias_resolve('x@example.test','k')), 'switch off by default');
+UPDATE public.login_alias_settings SET enabled=true;
 -- 1 ordinary member cannot request an alias
 SELECT pg_temp.raises($q$SELECT * FROM public.login_alias_request('00000000-0000-0000-0000-0000000000c1','x@example.test','personal')$q$, 'ordinary member refused');
 -- 2 alias equal to an existing auth account is a blocked conflict (no silent merge)
@@ -77,4 +79,6 @@ UPDATE auth.users SET email='iemand@example.test' WHERE id='ae9efe09-17ea-48cf-9
 \i supabase/rollout/login_aliases/10_joachim_helms_consolidation.sql
 \set ON_ERROR_STOP 1
 SELECT pg_temp.ok((SELECT status='rolled_back' FROM public.identity_consolidations), 'identity guard blocks mismatched account');
+UPDATE public.login_alias_settings SET enabled=false;
+SELECT pg_temp.ok((SELECT NOT is_alias FROM public.login_alias_resolve('joachim@coffeeshopbond.nl','k')), 'switch off disables aliases');
 SELECT 'ALL LOGIN ALIAS CHECKS PASSED';

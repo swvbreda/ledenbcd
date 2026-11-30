@@ -1,3 +1,4 @@
+import { isLoginAliasEmail } from '../_shared/loginAlias.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
@@ -60,6 +61,7 @@ Deno.serve(async (req) => {
     const results = [];
 
     for (const user of users) {
+      if (await isLoginAliasEmail(adminClient, user.email)) { results.push({ email: user.email, success: false, error: "Extra inlogadres van bestaand account" }); continue; }
       const { data: userData, error: createError } = await adminClient.auth.admin.createUser({
         email: user.email,
         password: user.password,

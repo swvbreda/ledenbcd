@@ -1,3 +1,4 @@
+import { isLoginAliasEmail } from '../_shared/loginAlias.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
@@ -143,6 +144,7 @@ Deno.serve(async (req) => {
     for (const contact of uniqueContacts) {
       const email = contact.email;
       try {
+        if (await isLoginAliasEmail(admin, email)) { results.push({ email, status: "error", error: "Extra inlogadres van bestaand account" }); continue; }
         // 2. Account aanmaken of hergebruiken
         const password = tempPassword();
         let userId: string | null = null;

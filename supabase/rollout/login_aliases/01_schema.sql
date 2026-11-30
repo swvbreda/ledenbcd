@@ -24,6 +24,18 @@ CREATE TABLE IF NOT EXISTS public.identity_consolidations(
   snapshot jsonb NOT NULL, status text NOT NULL DEFAULT 'applied' CHECK (status IN ('applied','rolled_back')),
   applied_at timestamptz NOT NULL DEFAULT now(), rolled_back_at timestamptz);
 
+-- Non-secret on/off switch (single row). Off = aliases ignored everywhere.
+CREATE TABLE IF NOT EXISTS public.login_alias_settings(id boolean PRIMARY KEY DEFAULT true CHECK (id), enabled boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT now());
+INSERT INTO public.login_alias_settings(id) VALUES (true) ON CONFLICT DO NOTHING;
+REVOKE ALL ON public.login_alias_settings FROM anon, authenticated;
+GRANT SELECT ON public.login_alias_settings TO authenticated;
+GRANT ALL ON public.login_alias_settings TO service_role;
+ALTER TABLE public.login_alias_settings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "read alias switch" ON public.login_alias_settings;
+CREATE POLICY "read alias switch" ON public.login_alias_settings FOR SELECT TO authenticated USING (true);
+CREATE OR REPLACE FUNCTION public.login_aliases_on() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT coalesce((SELECT enabled FROM login_alias_settings WHERE id), false) $$;
+
 REVOKE ALL ON public.login_email_aliases, public.login_alias_events, public.login_alias_attempts, public.identity_consolidations FROM anon, authenticated;
 GRANT SELECT (id,user_id,email,kind,status,verified_at,approved_at,revoked_at,created_at) ON public.login_email_aliases TO authenticated;
 GRANT SELECT ON public.identity_consolidations TO authenticated;
@@ -57,6 +69,7 @@ CREATE OR REPLACE FUNCTION public.login_alias_request(_user_id uuid, _email text
 RETURNS TABLE(alias_id uuid, code text) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE e text := lower(btrim(_email)); c text; a uuid;
 BEGIN
+  IF NOT login_aliases_on() THEN RAISE EXCEPTION 'not_allowed'; END IF;
   IF _user_id IS NULL OR NOT EXISTS (SELECT 1 FROM auth.users WHERE id=_user_id AND deleted_at IS NULL) THEN RAISE EXCEPTION 'not_allowed'; END IF;
   IF NOT (has_role(_user_id,'admin') OR is_board_member(_user_id) OR EXISTS
      (SELECT 1 FROM login_email_aliases WHERE user_id=_user_id AND status='active')) THEN
@@ -83,6 +96,7 @@ CREATE OR REPLACE FUNCTION public.login_alias_admin_request(_actor uuid, _user_i
 RETURNS TABLE(alias_id uuid, code text) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE e text := lower(btrim(_email)); c text; a uuid;
 BEGIN
+  IF NOT login_aliases_on() THEN RAISE EXCEPTION 'not_allowed'; END IF;
   IF NOT has_role(_actor,'admin') THEN RAISE EXCEPTION 'not_allowed'; END IF;
   IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id=_user_id AND deleted_at IS NULL) THEN RAISE EXCEPTION 'not_allowed'; END IF;
   IF EXISTS (SELECT 1 FROM auth.users WHERE lower(email)=e AND deleted_at IS NULL)
@@ -143,6 +157,7 @@ CREATE OR REPLACE FUNCTION public.login_alias_resolve(_email text, _client_key t
 RETURNS TABLE(is_alias boolean, user_id uuid) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE e text := lower(btrim(_email)); r login_email_aliases;
 BEGIN
+  IF NOT login_aliases_on() THEN RETURN QUERY SELECT false, NULL::uuid; RETURN; END IF;
   SELECT * INTO r FROM login_email_aliases a WHERE a.email=e AND a.status<>'revoked';
   IF NOT FOUND THEN RETURN QUERY SELECT false, NULL::uuid; RETURN; END IF;
   IF r.status<>'active'

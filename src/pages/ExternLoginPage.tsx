@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { callerSupabase } from "@/lib/callerClient";
 import bcdLogo from "@/assets/bcd-logo.png";
 import { Capacitor } from "@capacitor/core";
+import { useServerFn } from "@tanstack/react-start";
+import { signInWithLoginAlias, externSignUp } from "@/lib/loginAlias.functions";
+import { signInWithEmailPassword } from "@/lib/loginAlias";
+import { passwordSignInDeps } from "@/lib/passwordSignIn";
 
 const ExternLoginPage = () => {
+  const aliasSignIn = useServerFn(signInWithLoginAlias);
+  const externSignUpFn = useServerFn(externSignUp);
   const isNative = Capacitor.isNativePlatform();
   const { user, isExtern, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -43,7 +49,8 @@ const ExternLoginPage = () => {
     setError("");
     try { localStorage.setItem("remember_me", String(isNative || rememberMe)); } catch {}
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      const { error: loginError } = await signInWithEmailPassword(passwordSignInDeps(aliasSignIn), email, password);
+      const error = loginError ? { message: loginError } : null;
       if (error) {
         setError(error.message === "Invalid login credentials"
           ? "Ongeldig e-mailadres of wachtwoord"
@@ -75,9 +82,8 @@ const ExternLoginPage = () => {
     try {
       const settings = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {headers:{apikey:import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}});
       if(!settings.ok || (await settings.json()).mailer_autoconfirm !== false) throw new Error("Registratie wacht op veilige e-mailbevestigingsinstellingen. Neem contact op met het secretariaat.");
-      const { data, error: signupError } = await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{emailRedirectTo:`${window.location.origin}/extern-login`}});
-      if(signupError) throw signupError;
-      if(data.session) throw new Error("Automatische bevestiging is niet toegestaan.");
+      const r = await externSignUpFn({ data: { email, password, redirectTo: `${window.location.origin}/extern-login` } });
+      if (!r.ok) throw new Error("Registratie kon niet worden verwerkt. Probeer later opnieuw.");
       setRegisterSuccess(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Er is een fout opgetreden");

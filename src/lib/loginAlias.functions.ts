@@ -10,7 +10,7 @@ const signInInput = z.object({ email: z.string().max(254), password: z.string().
 export const signInWithLoginAlias = createServerFn({ method: "POST" })
   .inputValidator((v: unknown) => signInInput.parse(v))
   .handler(async ({ data }): Promise<AliasSignInResult> => {
-    if (!loginAliasesEnabled()) return { alias: false };
+    if (!(await loginAliasesEnabled())) return { alias: false };
     const { getRequestIP } = await import("@tanstack/react-start/server");
     let clientKey = "-";
     try { clientKey = getRequestIP({ xForwardedFor: true }) ?? "-"; } catch { /* keep default */ }
@@ -44,7 +44,7 @@ export const listLoginAliases = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) => statusInput.parse(v))
   .handler(async ({ context }) => {
-    if (!loginAliasesEnabled()) return { enabled: false as const, aliases: [] };
+    if (!(await loginAliasesEnabled())) return { enabled: false as const, aliases: [] };
     // Caller-token read: RLS returns own rows, or all rows for admins.
     const { data, error } = await (context.supabase.from as unknown as (t: string) => { select(c: string): { order(c: string, o: object): Promise<{ data: unknown; error: unknown }> } })("login_email_aliases")
       .select("id,user_id,email,kind,status,verified_at,approved_at,revoked_at,created_at").order("created_at", { ascending: false });
@@ -57,7 +57,7 @@ export const requestLoginAlias = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) => requestInput.parse(v))
   .handler(async ({ context, data }) => {
-    if (!loginAliasesEnabled()) return { ok: false, message: "Extra inlogadressen zijn nog niet geactiveerd." };
+    if (!(await loginAliasesEnabled())) return { ok: false, message: "Extra inlogadressen zijn nog niet geactiveerd." };
     const { rpc } = await admin();
     const email = data.email.trim().toLowerCase();
     const { data: rows, error } = data.forUserId
@@ -75,7 +75,7 @@ export const verifyLoginAlias = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) => verifyInput.parse(v))
   .handler(async ({ context, data }) => {
-    if (!loginAliasesEnabled()) return { ok: false };
+    if (!(await loginAliasesEnabled())) return { ok: false };
     const { rpc } = await admin();
     const { data: ok, error } = await rpc("login_alias_verify", { _user_id: context.userId, _alias_id: data.aliasId, _code: data.code });
     return { ok: !error && ok === true };
@@ -86,11 +86,31 @@ export const decideLoginAlias = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) => decideInput.parse(v))
   .handler(async ({ context, data }) => {
-    if (!loginAliasesEnabled()) return { ok: false, message: "Niet geactiveerd." };
+    if (!(await loginAliasesEnabled())) return { ok: false, message: "Niet geactiveerd." };
     const { rpc } = await admin();
     const { data: ok, error } = data.action === "approve"
       ? await rpc("login_alias_approve", { _actor: context.userId, _alias_id: data.aliasId, _note: data.note ?? "" })
       : await rpc("login_alias_revoke", { _actor: context.userId, _alias_id: data.aliasId });
     if (error || ok !== true) return { ok: false, message: reason(error) };
     return { ok: true, message: data.action === "approve" ? "Inlogadres goedgekeurd." : "Inlogadres ingetrokken." };
+  });
+
+const externSignUpInput = z.object({ email: z.string().email().max(254), password: z.string().min(8).max(200), redirectTo: z.string().url().max(300) });
+/** Extern self-signup through the server so a login alias can never become a second account. */
+export const externSignUp = createServerFn({ method: "POST" })
+  .inputValidator((v: unknown) => externSignUpInput.parse(v))
+  .handler(async ({ data }) => {
+    const email = data.email.trim().toLowerCase();
+    const origin = new URL(data.redirectTo).origin;
+    if (!/^https:\/\/(leden\.coffeeshopbond\.nl|[a-z0-9-]+\.lovable\.app)$/.test(origin) && !origin.startsWith("http://localhost")) return { ok: false as const };
+    const deps = await adminDeps();
+    // Same answer as a real signup: never reveal that the address is an alias.
+    if (await deps.isAlias(email)) return { ok: true as const };
+    const url = process.env["SUPABASE_URL"], key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) return { ok: false as const };
+    const { createClient } = await import("@supabase/supabase-js");
+    const auth = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: r, error } = await auth.auth.signUp({ email, password: data.password, options: { emailRedirectTo: `${origin}/extern-login` } });
+    if (error || r.session) return { ok: false as const };
+    return { ok: true as const };
   });

@@ -1,3 +1,4 @@
+import { isLoginAliasEmail } from '../_shared/loginAlias.ts';
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
@@ -204,6 +205,9 @@ Deno.serve(async (req) => {
         createPayload.user_metadata = { is_reviewer: true };
       }
 
+      if (email && await isLoginAliasEmail(adminClient, email)) {
+        return new Response(JSON.stringify({ error: "Dit adres is een extra inlogadres van een bestaand account." }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       const { data: userData, error: createError } = await adminClient.auth.admin.createUser(createPayload);
       if (createError) throw createError;
 
@@ -341,6 +345,9 @@ Deno.serve(async (req) => {
         });
       }
 
+      if (email && await isLoginAliasEmail(adminClient, email)) {
+        return new Response(JSON.stringify({ error: "Dit adres is een extra inlogadres van een bestaand account." }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       // Update auth user fields if provided
       if (email || name !== undefined) {
         const authUpdates: { email?: string; user_metadata?: Record<string, unknown> } = {};

@@ -1,7 +1,14 @@
 import type { AliasSignInResult } from "./loginAlias";
 import { normalizeLoginEmail } from "./loginAlias";
 
-export const loginAliasesEnabled = () => process.env["LOGIN_ALIASES_ENABLED"] === "true";
+/** Non-secret DB switch (login_alias_settings). Missing table = off. */
+export async function loginAliasesEnabled(): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const from = supabaseAdmin.from.bind(supabaseAdmin) as unknown as (t: string) => { select(c: string): { maybeSingle(): Promise<{ data: { enabled?: boolean } | null; error: unknown }> } };
+  const { data, error } = await from("login_alias_settings").select("enabled").maybeSingle();
+  return !error && data?.enabled === true;
+}
+const missingFn = (e: unknown) => /does not exist|PGRST202|Could not find the function/i.test(String((e as { message?: string; code?: string })?.message ?? "") + String((e as { code?: string })?.code ?? ""));
 
 export interface AliasServerDeps {
   resolve(email: string, clientKey: string): Promise<{ is_alias: boolean; user_id: string | null }>;
@@ -31,7 +38,7 @@ export async function adminDeps(): Promise<AliasServerDeps & { isAlias(email: st
   const resolve = async (email: string, clientKey: string) => {
     const { data, error } = await rpc("login_alias_resolve", { _email: email, _client_key: clientKey });
     // Fail closed: if resolution is unavailable, treat as an alias that cannot sign in.
-    if (error) return { is_alias: true, user_id: null };
+    if (error) return missingFn(error) ? { is_alias: false, user_id: null } : { is_alias: true, user_id: null };
     const row = (Array.isArray(data) ? data[0] : data) as { is_alias?: boolean; user_id?: string | null } | undefined;
     return { is_alias: !!row?.is_alias, user_id: row?.user_id ?? null };
   };
