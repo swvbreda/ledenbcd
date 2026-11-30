@@ -263,9 +263,6 @@ export const UITGAVEN_2027: ConceptCategory[] = [
     { name: "Donatie Stg VOC", budgeted: 2000, actual2026: null, basis: "Gift zonder tegenprestatie; plafond, geen toezegging voor 2027." },
     { name: "Donatie overige", budgeted: 1000, actual2026: null, basis: "Gift zonder tegenprestatie; plafond, geen toezegging voor 2027." },
   ] },
-  { name: "Onvoorziene uitgaven", lines: [
-    { name: "Jaarlijkse onvoorziene uitgaven", budgeted: 1600, actual2026: null, basis: "Jaarlijkse buffer voor onvoorziene kosten; geen toevoeging aan de reserve." },
-  ] },
 ];
 
 /** Onderbouwd jaarsalaris uit de arbeidsovereenkomst: 12 × bruto + 8% vakantiegeld. */
