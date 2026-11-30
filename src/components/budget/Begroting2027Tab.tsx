@@ -111,10 +111,9 @@ export default function Begroting2027Tab() {
           <Section title="Middelen balans">
             <table className="w-full text-sm">
               <tbody>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote uitgaven</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.expenses} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Begrote contributie</td><td className="px-3 py-1.5 text-right"><CurrencyText value={view.income} /></td></tr>
                 <tr className="border-b border-border/50"><td className="px-3 py-1.5">Verwacht beginsaldo 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027} /></td></tr>
-                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Beginreserve (voorlopig)</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.reserve.begin} /></td></tr>
+                <tr className="border-b border-border/50"><td className="px-3 py-1.5">Verwacht eindsaldo 2027</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.verwachtBeginsaldo2027 + view.result} /></td></tr>
+                <tr><td className="px-3 py-1.5">Reserve</td><td className="px-3 py-1.5 text-right"><CurrencyText value={B.reserve.eind} /></td></tr>
               </tbody>
             </table>
           </Section>
