@@ -3,7 +3,6 @@ import type { Begroting2027Snapshot } from './begroting2027Concept.server';
 
 // Local export of the already authorized snapshot; no upload or public PDF URL.
 export function createBegroting2027Pdf(b: Begroting2027Snapshot): Uint8Array {
-  const money = (n: number) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(n);
   const hex = (s: string) => Array.from(s.replace(/[–—]/g, '-').replace(/\u202f/g, ' ')).map(c => {
     const v = c === '€' ? 128 : c.charCodeAt(0);
     return (v <= 255 ? v : 63).toString(16).padStart(2, '0');
@@ -14,10 +13,24 @@ export function createBegroting2027Pdf(b: Begroting2027Snapshot): Uint8Array {
   const text = (s: string, x: number, top: number, size = 10, bold = false) => {
     ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf 0.09 0.12 0.19 rg 1 0 0 1 ${x} ${842-top} Tm <${hex(s)}> Tj ET`);
   };
-  const line = () => ops.push(`0.85 0.87 0.90 RG 0.5 w 42 ${842-y+12} m 553 ${842-y+12} l S`);
-  const heading = (s: string) => { y += 8; text(s, 42, y, 11, true); y += 18; };
-  const row = (label: string, amount: number, bold = false) => {
-    text(label, 42, y, 10, bold); text(money(amount), 462, y, 10, bold); y += 16;
+  let rowHeight = 20;
+  const right = (value: string, edge: number, top: number, size = 10, bold = false) => {
+    // Helvetica figures have equal widths; decimal/group separators are half-width.
+    const width = Array.from(value).reduce((sum, c) => sum + (/[., ]/.test(c) ? 0.278 : 0.556) * size, 0);
+    text(value, edge - width, top, size, bold);
+  };
+  const amount = (n: number, top: number, bold = false, euroX = 452, edge = 545) => {
+    text('€', euroX, top, 10, bold);
+    right(new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n), edge, top, 10, bold);
+  };
+  const line = () => ops.push(`0.82 0.84 0.86 RG 0.5 w 42 ${842-y+12} m 553 ${842-y+12} l S`);
+  const heading = (s: string) => {
+    y += 5;
+    ops.push(`q 0.95 0.95 0.95 rg 42 ${842-y-6} 511 23 re f Q`);
+    text(s, 50, y, 11, true); y += 22;
+  };
+  const row = (label: string, value: number, bold = false) => {
+    text(label, 50, y, 10, bold); amount(value, y, bold); y += rowHeight;
   };
   const start = (subtitle: string) => {
     ops = ['q 595 0 0 842 0 0 cm /Letterhead Do Q'];
@@ -38,26 +51,26 @@ export function createBegroting2027Pdf(b: Begroting2027Snapshot): Uint8Array {
   b.inkomsten.forEach(l => row(l.name, l.budgeted));
   line(); row('Totaal inkomsten', income, true);
   heading('Contributieraming 2027');
-  text('Staffel',42,y,10,true); text('Leden/groepen',220,y,10,true); text('Jaartarief',345,y,10,true); text('Inkomsten',462,y,10,true); y+=22;
-  b.rows.forEach(r=>{text(r.label,42,y);text(String(r.count),250,y);text(money(r.amount),345,y);text(money(r.count*r.amount),462,y);y+=22;});
-  text(`${b.totalGroups} leden/groepen - ${b.leden.reduce((s,l)=>s+l.shops,0)} coffeeshops`,42,y,10,true); y+=20;
+  text('Staffel',50,y,10,true); text('Leden/groepen',225,y,10,true); text('Jaartarief',345,y,10,true); text('Inkomsten',475,y,10,true); y+=24;
+  b.rows.forEach(r=>{text(r.label,50,y);right(String(r.count),292,y);amount(r.amount,y,false,340,426);amount(r.count*r.amount,y);y+=22;});
+  text(`${b.totalGroups} leden/groepen - ${b.leden.reduce((s,l)=>s+l.shops,0)} coffeeshops`,50,y,10,true); y+=20;
   heading('Begrote uitgaven');
   b.uitgaven.forEach(c=>row(c.name,c.lines.reduce((s,l)=>s+l.budgeted,0)));
   line();row('Totaal begrote uitgaven',expenses,true);
   heading('Middelenbalans');
   row('Verwacht beginsaldo 2027',b.verwachtBeginsaldo2027);
   row('Verwacht eindsaldo 2027',closing,true);
-  row(`Reserve: ${money(b.reserve.begin)} + ${money(b.reserve.toevoeging)}`,b.reserve.eind);
-  text('Inclusief groeiend onvoorzien',42,y-7,8); y+=9;
+  row(`Reserve: €${b.reserve.begin.toLocaleString('nl-NL')} + €${b.reserve.toevoeging.toLocaleString('nl-NL')} groeiend onvoorzien`,b.reserve.eind);
   row('Extra reserve',closing-b.reserve.eind);
   finish();
   start('Uitgavenbegroting');
+  rowHeight = 17;
   b.uitgaven.forEach(c=>{
     heading(c.name);
     c.lines.forEach(l=>row(l.name,l.budgeted));
   });
   line();row('Totaal begrote uitgaven',expenses,true);
-  text('Personeelskosten zijn een voorlopige raming; werkgeverskosten 2027 zijn nog niet definitief.',42,754,9);
+  text('Personeelskosten zijn een voorlopige raming; werkgeverskosten 2027 zijn nog niet definitief.',42,771,8);
   finish();
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',

@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, StickyNote, Download } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { downloadBegroting2027Pdf } from "@/lib/begroting2027Pdf";
+import { createBegroting2027Pdf } from "@/lib/begroting2027Pdf";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -43,6 +43,13 @@ export default function Begroting2027Tab() {
   const [detail, setDetail] = useState<Line | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [scopeOpen, setScopeOpen] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!B) return;
+    const url = URL.createObjectURL(new Blob([createBegroting2027Pdf(B) as BlobPart], { type: "application/pdf" }));
+    setPdfUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [B]);
 
   const view = useMemo(() => {
     if (!B) return null;
@@ -65,7 +72,7 @@ export default function Begroting2027Tab() {
         <h2 className="font-display text-xl uppercase">Begroting 2027</h2>
         <Badge variant="outline" className="border-primary text-primary">Concept</Badge>
         <span className="text-sm text-muted-foreground">Voorstel per {B.peildatum}</span>
-        <Button type="button" variant="outline" className="ml-auto" onClick={() => downloadBegroting2027Pdf(B)}><Download className="mr-2 h-4 w-4" />Download PDF</Button>
+        {pdfUrl && <Button asChild variant="outline" className="ml-auto"><a href={pdfUrl} download="BCD-conceptbegroting-2027.pdf"><Download className="mr-2 h-4 w-4" />Download PDF</a></Button>}
       </div>
 
       <p className="mb-1 text-xs text-muted-foreground">Huidige banksaldi (actueel, geen beginsaldo voor 2027):</p>
