@@ -32,3 +32,4 @@ Geen native geverifieerde MFA-factoren of opgeslagen passkeys gevonden voor de z
 - Productiereadback: nieuwe actieve aliases **0**; Joachim actief; beide nieuwe functies niet uitvoerbaar door anon/authenticated, wel service_role.
 - De eigen bestaande beheerderssessie is niet beschikbaar. Geen vervangende/synthetische productieaccount of sessie aangemaakt; geen echte wachtwoord-/MFA-login of ingelogde productiekoppeling geclaimd.
 - Geen ander projectwerk gewijzigd; publicatie is de volledige bestaande portaalversie plus deze wijziging. Geen selectieve publicatieclaim.
+- Publicatie vanaf `08a22267` aangevraagd voor https://leden.coffeeshopbond.nl; afronding niet bevestigd. Laatste DB-scan uitgevoerd na commit: uitsluitend 3 bestaande informatieve opslagbevindingen; niets daarvan aangepast.
