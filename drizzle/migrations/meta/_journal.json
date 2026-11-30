@@ -673,6 +673,13 @@
       "when": 1795969831652,
       "tag": "0095_benefit_images_follow_benefit_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1796058775200,
+      "tag": "0096_archive_member_static_sql",
+      "breakpoints": true
     }
   ]
 }
