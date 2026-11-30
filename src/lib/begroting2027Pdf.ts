@@ -59,7 +59,10 @@ export function createBegroting2027Pdf(b: Begroting2027Snapshot): Uint8Array {
   line();row('Totaal begrote uitgaven',expenses,true);
   heading('Middelenbalans');
   row('Verwacht beginsaldo 2027',b.verwachtBeginsaldo2027);
-  row('Verwacht eindsaldo 2027',closing,true);
+  row('Begrote inkomsten 2027',income);
+  line(); row('Totaal beschikbare middelen',b.verwachtBeginsaldo2027 + income,true);
+  row('Begrote uitgaven 2027',expenses);
+  line(); row('Verwacht eindsaldo 2027',closing,true);
   row(`Reserve: €${b.reserve.begin.toLocaleString('nl-NL')} + €${b.reserve.toevoeging.toLocaleString('nl-NL')} groeiend onvoorzien`,b.reserve.eind);
   row('Extra reserve',closing-b.reserve.eind);
   finish();
