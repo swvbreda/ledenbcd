@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   useAgendaMutations,
+  downloadAgendaPdf,
   useAgendaImageUrl,
   useAgendaBoardAttendance,
   formatEventDate,
@@ -58,6 +59,7 @@ export default function AgendaEventCard({ event, registrations, isAdmin, memberI
   const { rawMembers, rawLeads } = useMembersData();
   const boardPresent = boardAttendance.filter((b) => b.event_id === event.id);
   const { data: gasten = [] } = useAgendaGuests(event.id, isAdmin || isBoard);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -156,6 +158,17 @@ export default function AgendaEventCard({ event, registrations, isAdmin, memberI
           />
           <AttendanceList label="Aangemeld" entries={attendeeEntries} />
 
+          {event.document_path && (isAdmin || isBoard) && (
+            <Button variant="outline" className="mt-3" disabled={downloadingPdf}
+              onClick={async () => {
+                setDownloadingPdf(true);
+                try { await downloadAgendaPdf(event.document_path!); }
+                catch (e: any) { toast.error(e?.message || "Downloaden van de agenda mislukt"); }
+                finally { setDownloadingPdf(false); }
+              }}>
+              {downloadingPdf ? "Downloaden…" : "Agenda downloaden (PDF)"}
+            </Button>
+          )}
           {event.description && (
             <LinkedText
               text={event.description}

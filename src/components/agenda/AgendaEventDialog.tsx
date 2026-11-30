@@ -23,6 +23,7 @@ import {
 import {
   useAgendaMutations,
   uploadAgendaImage,
+  uploadAgendaPdf,
   useAgendaImageUrl,
   type AgendaEvent,
   type AgendaEventType,
@@ -54,6 +55,7 @@ export default function AgendaEventDialog({ open, onOpenChange, event }: Props) 
   const { saveEvent } = useAgendaMutations();
   const [form, setForm] = useState(emptyForm);
   const [file, setFile] = useState<File | null>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [announceEvent, setAnnounceEvent] = useState<AgendaEvent | null>(null);
   const { data: existingImageUrl } = useAgendaImageUrl(form.image_path || null);
@@ -67,6 +69,7 @@ export default function AgendaEventDialog({ open, onOpenChange, event }: Props) 
   useEffect(() => {
     if (!open) return;
     setFile(null);
+    setPdfFile(null);
     setForm(
       event
         ? {
@@ -103,6 +106,18 @@ export default function AgendaEventDialog({ open, onOpenChange, event }: Props) 
       }
       setUploading(false);
     }
+    let documentPath = event?.document_path ?? null;
+    if (pdfFile) {
+      try {
+        setUploading(true);
+        documentPath = await uploadAgendaPdf(pdfFile);
+      } catch (e: any) {
+        toast.error(e?.message || "Uploaden van de PDF mislukt");
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
     saveEvent.mutate(
       {
         id: event?.id,
@@ -115,6 +130,7 @@ export default function AgendaEventDialog({ open, onOpenChange, event }: Props) 
         location: form.location.trim() || null,
         max_seats: form.max_seats ? Number(form.max_seats) : null,
         image_path: imagePath,
+        document_path: documentPath,
         meeting_url: form.meeting_url.trim() || null,
         is_published: form.is_published,
       },
@@ -256,6 +272,14 @@ export default function AgendaEventDialog({ open, onOpenChange, event }: Props) 
             </p>
           </div>
 
+          {form.event_type === "bestuursvergadering" && (
+            <div>
+              <Label htmlFor="ag-pdf">Agenda (PDF)</Label>
+              <Input id="ag-pdf" type="file" accept="application/pdf,.pdf"
+                onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)} />
+              {event?.document_path && !pdfFile && <p className="mt-1 text-sm">Er is een agenda-PDF gekoppeld.</p>}
+            </div>
+          )}
           <div>
             <Label htmlFor="ag-img">Afbeelding (poster of flyer)</Label>
             <Input

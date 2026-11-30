@@ -16,6 +16,7 @@ export interface AgendaEvent {
   location: string | null;
   max_seats: number | null;
   image_path: string | null;
+  document_path?: string | null;
   is_published: boolean;
   meeting_url: string | null;
   external_source?: string | null;
@@ -289,6 +290,34 @@ export async function uploadAgendaImage(file: File) {
   });
   if (error) throw error;
   return path;
+}
+
+/** PDF blijft in een private bucket; bestaande documenten worden niet verwijderd. */
+export async function uploadAgendaPdf(file: File) {
+  if (!file.name.toLowerCase().endsWith(".pdf") || file.size > 10 * 1024 * 1024) {
+    throw new Error("Kies een PDF van maximaal 10 MB");
+  }
+  const header = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
+  if (header !== "%PDF-") throw new Error("Dit bestand is geen geldige PDF");
+  const path = `${crypto.randomUUID()}.pdf`;
+  const { error } = await supabase.storage.from("agenda-documents").upload(path, file, {
+    contentType: "application/pdf", upsert: false,
+  });
+  if (error) throw error;
+  return path;
+}
+
+export async function downloadAgendaPdf(path: string) {
+  const { data, error } = await supabase.storage.from("agenda-documents").download(path);
+  if (error) throw error;
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Agenda-bestuursvergadering.pdf";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /** Ondertekende URL voor een agenda-afbeelding (private bucket). */
