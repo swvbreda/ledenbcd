@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, StickyNote } from "lucide-react";
+import { ChevronDown, StickyNote, Download } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { downloadBegroting2027Pdf } from "@/lib/begroting2027Pdf";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -62,7 +64,8 @@ export default function Begroting2027Tab() {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="font-display text-xl uppercase">Begroting 2027</h2>
         <Badge variant="outline" className="border-primary text-primary">Concept</Badge>
-        <span className="text-sm text-muted-foreground">Voorstel per {B.peildatum} · niet vastgesteld door de ALV</span>
+        <span className="text-sm text-muted-foreground">Voorstel per {B.peildatum}</span>
+        <Button type="button" variant="outline" className="ml-auto" onClick={() => downloadBegroting2027Pdf(B)}><Download className="mr-2 h-4 w-4" />Download PDF</Button>
       </div>
 
       <p className="mb-1 text-xs text-muted-foreground">Huidige banksaldi (actueel, geen beginsaldo voor 2027):</p>
@@ -124,7 +127,7 @@ export default function Begroting2027Tab() {
           <div className="overflow-hidden rounded-lg border border-border">
             <div className="flex items-center gap-2 bg-muted/50 px-3 py-2"><StickyNote size={14} /><h3 className="text-sm font-semibold">Notities</h3></div>
             <div className="space-y-2 p-3 text-sm text-muted-foreground">
-              <p>Begrotingsvoorstel per {B.peildatum}, niet vastgesteld door de ALV. Ramingen op basis van de begroting 2026, geboekte kosten en voorlopige aannames.</p>
+              <p>Begrotingsvoorstel per {B.peildatum}. Ramingen op basis van de begroting 2026, geboekte kosten en voorlopige aannames.</p>
               <Collapsible open={notesOpen} onOpenChange={setNotesOpen}>
                 <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-foreground">
                   Meer toelichting <ChevronDown className={`h-3 w-3 text-brand-red transition-transform ${notesOpen ? "rotate-180" : ""}`} />
