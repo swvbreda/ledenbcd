@@ -21,6 +21,10 @@ export type RepresentationSummary =
       totaalRepresented: number;
       totaalNL: number;
       marketPct: number;
+      amsterdam: number;
+      buitenAmsterdam: number;
+      amsterdamPct: number;
+      buitenAmsterdamPct: number;
       gemeentenNL: number;
       gemeentenVertegenwoordigd: number;
       gemeentenPct: number;
@@ -44,8 +48,16 @@ export function summarizeRepresentation(s: RepresentationInput): RepresentationS
   ).length;
   const g4Total = G4.reduce((t, c) => t + (s.perGemeente[c] || 0), 0);
   const g4Represented = G4.reduce((t, c) => t + (s.representedPerGemeente[c] || 0), 0);
+  const amsterdam = s.representedPerGemeente.Amsterdam ?? 0;
+  const buitenAmsterdam = s.totaalRepresented - amsterdam;
+  const amsterdamPct = s.totaalRepresented > 0 ? Math.round(amsterdam / s.totaalRepresented * 1000) / 10 : 0;
+  const buitenAmsterdamPct = s.totaalRepresented > 0 ? Math.round((100 - amsterdamPct) * 10) / 10 : 0;
   return {
     status: "ok",
+    amsterdam,
+    buitenAmsterdam,
+    amsterdamPct,
+    buitenAmsterdamPct,
     totaalRepresented: s.totaalRepresented,
     totaalNL: s.totaalNL,
     marketPct: pct(s.totaalRepresented, s.totaalNL),
