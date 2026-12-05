@@ -168,30 +168,26 @@ const StatCards = (_props: StatCardsProps) => {
         </div>
       </div>
 
-      <section aria-label="Verdeling vertegenwoordigde coffeeshops" className="col-span-full rounded-lg border border-border bg-card p-5 sm:p-6">
-        <h2 className="font-display font-bold">Coffeeshops binnen en buiten Amsterdam</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Vertegenwoordigde vestigingen, inclusief leads</p>
+      <section aria-label="Verdeling vertegenwoordigde coffeeshops" className="col-span-full min-w-0 overflow-hidden rounded-lg border-2 border-primary/60 bg-card p-4 sm:p-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_1.25rem] items-start gap-3">
+          <h2 className="min-w-0 text-xs font-medium leading-tight text-muted-foreground sm:text-sm">Coffeeshops binnen en buiten Amsterdam</h2>
+          <MapPin size={18} className="text-brand-red justify-self-end" />
+        </div>
         {ok ? (
           <>
-            <dl className="mt-5 grid grid-cols-2 gap-4">
-              <div>
-                <dt className="text-sm text-muted-foreground">Amsterdam</dt>
-                <dd className="mt-1 text-3xl font-display font-bold tabular-nums">{ok.amsterdam}</dd>
+            <dl className="mt-4 grid grid-cols-2 divide-x divide-border text-center">
+              <div className="px-2">
+                <dt className="text-xs text-muted-foreground sm:text-sm">Amsterdam</dt>
+                <dd className="mt-2 text-3xl sm:text-4xl font-display font-bold tabular-nums">{ok.amsterdam}</dd>
+                <dd className="mt-1 text-xs tabular-nums text-muted-foreground">{ok.amsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}% van het totaal</dd>
               </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Buiten Amsterdam</dt>
-                <dd className="mt-1 text-3xl font-display font-bold tabular-nums text-brand-red">{ok.buitenAmsterdam}</dd>
+              <div className="px-2">
+                <dt className="text-xs text-muted-foreground sm:text-sm">Buiten Amsterdam</dt>
+                <dd className="mt-2 text-3xl sm:text-4xl font-display font-bold tabular-nums">{ok.buitenAmsterdam}</dd>
+                <dd className="mt-1 text-xs tabular-nums text-muted-foreground">{ok.buitenAmsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}% van het totaal</dd>
               </div>
             </dl>
-            <div aria-hidden="true" className="mt-4 flex h-3 overflow-hidden rounded-full bg-muted">
-              <div className="bg-foreground" style={{ width: `${ok.amsterdamPct}%` }} />
-              <div className="bg-brand-red" style={{ width: `${ok.buitenAmsterdamPct}%` }} />
-            </div>
-            <div className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground">
-              <span>{ok.amsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}%</span>
-              <span>{ok.buitenAmsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}%</span>
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">Samen {ok.totaalRepresented} vertegenwoordigde coffeeshops</p>
+            <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">We streven naar een representatieve afspiegeling van coffeeshops in heel Nederland.</p>
           </>
         ) : <div className="mt-4"><Unavailable /></div>}
       </section>
