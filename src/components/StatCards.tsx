@@ -87,6 +87,26 @@ const StatCards = (_props: StatCardsProps) => {
             </button>
           )}
         </div>
+
+        <section aria-label="Verdeling vertegenwoordigde coffeeshops" className="mt-4 border-t border-border pt-4">
+          {ok ? (
+            <>
+              <dl className="grid grid-cols-2 gap-2 text-center">
+                <div>
+                  <dt className="text-[11px] leading-tight text-muted-foreground">Amsterdam</dt>
+                  <dd className="mt-1 text-xl font-display font-bold tabular-nums">{ok.amsterdam}</dd>
+                  <dd className="text-[11px] tabular-nums text-muted-foreground">{ok.amsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}%</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] leading-tight text-muted-foreground">Buiten Amsterdam</dt>
+                  <dd className="mt-1 text-xl font-display font-bold tabular-nums">{ok.buitenAmsterdam}</dd>
+                  <dd className="text-[11px] tabular-nums text-muted-foreground">{ok.buitenAmsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}%</dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">We streven naar een representatieve afspiegeling van coffeeshops in heel Nederland.</p>
+            </>
+          ) : <Unavailable />}
+        </section>
       </div>
 
       {/* Gemeenten */}
@@ -168,29 +188,7 @@ const StatCards = (_props: StatCardsProps) => {
         </div>
       </div>
 
-      <section aria-label="Verdeling vertegenwoordigde coffeeshops" className="col-span-full min-w-0 overflow-hidden rounded-lg border-2 border-primary/60 bg-card p-4 sm:p-5">
-        <div className="grid grid-cols-[minmax(0,1fr)_1.25rem] items-start gap-3">
-          <h2 className="min-w-0 text-xs font-medium leading-tight text-muted-foreground sm:text-sm">Coffeeshops binnen en buiten Amsterdam</h2>
-          <MapPin size={18} className="text-brand-red justify-self-end" />
-        </div>
-        {ok ? (
-          <>
-            <dl className="mt-4 grid grid-cols-2 divide-x divide-border text-center">
-              <div className="px-2">
-                <dt className="text-xs text-muted-foreground sm:text-sm">Amsterdam</dt>
-                <dd className="mt-2 text-3xl sm:text-4xl font-display font-bold tabular-nums">{ok.amsterdam}</dd>
-                <dd className="mt-1 text-xs tabular-nums text-muted-foreground">{ok.amsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}% van het totaal</dd>
-              </div>
-              <div className="px-2">
-                <dt className="text-xs text-muted-foreground sm:text-sm">Buiten Amsterdam</dt>
-                <dd className="mt-2 text-3xl sm:text-4xl font-display font-bold tabular-nums">{ok.buitenAmsterdam}</dd>
-                <dd className="mt-1 text-xs tabular-nums text-muted-foreground">{ok.buitenAmsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}% van het totaal</dd>
-              </div>
-            </dl>
-            <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">We streven naar een representatieve afspiegeling van coffeeshops in heel Nederland.</p>
-          </>
-        ) : <div className="mt-4"><Unavailable /></div>}
-      </section>
+
     </div>
   );
 };
