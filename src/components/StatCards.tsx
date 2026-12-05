@@ -167,6 +167,34 @@ const StatCards = (_props: StatCardsProps) => {
           ))}
         </div>
       </div>
+
+      <section aria-label="Verdeling vertegenwoordigde coffeeshops" className="col-span-full rounded-lg border border-border bg-card p-5 sm:p-6">
+        <h2 className="font-display font-bold">Coffeeshops binnen en buiten Amsterdam</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Vertegenwoordigde vestigingen, inclusief leads</p>
+        {ok ? (
+          <>
+            <dl className="mt-5 grid grid-cols-2 gap-4">
+              <div>
+                <dt className="text-sm text-muted-foreground">Amsterdam</dt>
+                <dd className="mt-1 text-3xl font-display font-bold tabular-nums">{ok.amsterdam}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Buiten Amsterdam</dt>
+                <dd className="mt-1 text-3xl font-display font-bold tabular-nums text-brand-red">{ok.buitenAmsterdam}</dd>
+              </div>
+            </dl>
+            <div aria-hidden="true" className="mt-4 flex h-3 overflow-hidden rounded-full bg-muted">
+              <div className="bg-foreground" style={{ width: `${ok.amsterdamPct}%` }} />
+              <div className="bg-brand-red" style={{ width: `${ok.buitenAmsterdamPct}%` }} />
+            </div>
+            <div className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground">
+              <span>{ok.amsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}%</span>
+              <span>{ok.buitenAmsterdamPct.toLocaleString("nl-NL", { minimumFractionDigits: 1 })}%</span>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">Samen {ok.totaalRepresented} vertegenwoordigde coffeeshops</p>
+          </>
+        ) : <div className="mt-4"><Unavailable /></div>}
+      </section>
     </div>
   );
 };
